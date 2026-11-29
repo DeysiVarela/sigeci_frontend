@@ -4,7 +4,9 @@ import InputText from "../../components/inputs/InputText";
 import InputEmail from "../../components/inputs/InputEmail";
 import InputPassword from "../../components/inputs/InputPassword";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
+import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import Card from "../../components/cards/Card";
+import Modal from "../../components/modals/Modal";
 import HandlerApp from "../../utils/HandlerApp";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
@@ -12,10 +14,11 @@ import { AppContext } from "../../context/AppContext";
 const UserProfileScreen = () => {
     const handlerApp = HandlerApp();
     const api = useFetch();
-    const { setApp } = useContext(AppContext);
+    const { app, setApp } = useContext(AppContext);
 
     const [showPasswordSection, setShowPasswordSection] = useState(false);
     const [profilesLabel, setProfilesLabel] = useState("");
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
     const {
         control: profileControl,
@@ -30,6 +33,13 @@ const UserProfileScreen = () => {
         formState: { errors: passwordErrors },
         reset: resetPassword,
         watch: watchPassword,
+    } = useForm({ mode: "onChange" });
+
+    const {
+        control: deleteControl,
+        handleSubmit: handleDeleteSubmit,
+        formState: { errors: deleteErrors },
+        reset: resetDelete,
     } = useForm({ mode: "onChange" });
 
     const newPassword = watchPassword("new_password", "");
@@ -117,6 +127,33 @@ const UserProfileScreen = () => {
                 await handlerApp.showOk(res.message);
                 setShowPasswordSection(false);
                 resetPassword();
+            } else {
+                handlerApp.showError(res.message);
+            }
+        } catch (err) {
+            handlerApp.setLoader(false);
+            handlerApp.showError(err.message);
+        }
+    };
+
+    const closeDeleteModal = () => {
+        setDeleteModalOpen(false);
+        resetDelete();
+    };
+
+    const submitDeleteAccount = async ({ user_password }) => {
+        handlerApp.setLoader(true);
+        try {
+            const res = await api.post("users/me/delete/", {
+                user_password,
+            });
+            handlerApp.setLoader(false);
+
+            if (res.success) {
+                closeDeleteModal();
+                localStorage.clear();
+                await handlerApp.showOk(res.message);
+                window.location.replace("/login");
             } else {
                 handlerApp.showError(res.message);
             }
@@ -238,8 +275,68 @@ const UserProfileScreen = () => {
                             </form>
                         )}
                     </Card>
+
+                    {app?.permissions?.["me"]?.includes("delete") && (
+                        <Card title="Zona de Peligro" outline outlineColor="danger" className="mt-4">
+                            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <h6 className="fw-bold text-danger mb-1">Eliminar mi cuenta</h6>
+                                    <p className="text-muted small mb-0">
+                                        Al eliminar tu cuenta perderás el acceso al sistema de forma permanente.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="btn btn-danger"
+                                    onClick={() => setDeleteModalOpen(true)}
+                                >
+                                    <i className="bi bi-trash me-1"></i> Eliminar cuenta
+                                </button>
+                            </div>
+                        </Card>
+                    )}
                 </div>
             </div>
+
+            <Modal
+                show={deleteModalOpen}
+                onClose={closeDeleteModal}
+                title="Confirmar Eliminación de Cuenta"
+                size="md"
+                footer={
+                    <>
+                        <ButtonSecondary label="Cancelar" onClick={closeDeleteModal} />
+                        <button
+                            type="submit"
+                            form="delete-account-form"
+                            className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
+                        >
+                            <i className="bi bi-trash-fill"></i>
+                            <span>Sí, eliminar mi cuenta</span>
+                        </button>
+                    </>
+                }
+            >
+                <form id="delete-account-form" onSubmit={handleDeleteSubmit(submitDeleteAccount)}>
+                    <div className="text-center mb-3">
+                        <i className="bi bi-exclamation-triangle-fill text-danger" style={{ fontSize: "2.5rem" }}></i>
+                        <p className="text-muted mt-2 mb-0">
+                            Esta acción desactivará tu cuenta y cerrará tu sesión. Ingresa tu contraseña actual para confirmar.
+                        </p>
+                    </div>
+                    <InputPassword
+                        control={deleteControl}
+                        label="Contraseña actual"
+                        name="user_password"
+                        errors={deleteErrors.user_password}
+                        required={true}
+                        rules={{
+                            minLength: { value: 0, message: "" },
+                            pattern: { value: /^[\s\S]*$/, message: "" },
+                        }}
+                    />
+                </form>
+            </Modal>
         </div>
     );
 };
