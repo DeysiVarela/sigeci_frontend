@@ -57,9 +57,9 @@ const ScheduleFormModal = ({
                 <>
                     <ButtonSecondary label="Cancelar" onClick={onClose} />
                     <ButtonPrimary
-                        type="submit"
-                        form="schedule-form-modal"
+                        type="button"
                         label={isEdit ? "Guardar Cambios" : "Agregar Franja"}
+                        onClick={handleSubmit(handleFormSubmit)}
                     />
                 </>
             }
