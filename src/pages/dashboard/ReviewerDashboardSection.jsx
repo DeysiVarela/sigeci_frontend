@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import Chart from "react-apexcharts";
 import DataTable from "react-data-table-component";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
@@ -61,7 +62,62 @@ const ReviewerDashboardSection = () => {
     };
 
     const byTopic = Array.isArray(dashboardData?.by_topic) ? dashboardData.by_topic : [];
+    const byMonth = Array.isArray(dashboardData?.by_month) ? dashboardData.by_month : [];
     const assignments = Array.isArray(dashboardData?.assignments) ? dashboardData.assignments : [];
+
+    const monthlyChartOptions = useMemo(
+        () => ({
+            chart: {
+                id: "reviewer-assigned-by-month",
+                type: "line",
+                toolbar: { show: false },
+                zoom: { enabled: false },
+            },
+            stroke: {
+                curve: "smooth",
+                width: 3,
+            },
+            markers: {
+                size: 5,
+                hover: { size: 7 },
+            },
+            colors: ["#0d6efd"],
+            dataLabels: {
+                enabled: true,
+            },
+            xaxis: {
+                categories: byMonth.map((m) => m.label),
+                labels: { style: { fontSize: "12px" } },
+            },
+            yaxis: {
+                min: 0,
+                forceNiceScale: true,
+                labels: {
+                    formatter: (val) => Math.round(val),
+                },
+            },
+            grid: {
+                borderColor: "#e9ecef",
+                strokeDashArray: 4,
+            },
+            tooltip: {
+                y: {
+                    formatter: (val) => `${val} artículo(s)`,
+                },
+            },
+        }),
+        [byMonth]
+    );
+
+    const monthlyChartSeries = useMemo(
+        () => [
+            {
+                name: "Artículos asignados",
+                data: byMonth.map((m) => m.assigned),
+            },
+        ],
+        [byMonth]
+    );
 
     const filteredAssignments = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -282,10 +338,71 @@ const ReviewerDashboardSection = () => {
                 </div>
             </div>
 
-            {/* Progreso por Tópico + Resumen de Avance */}
+            {/* Gráfico de Líneas por Mes + Progreso General */}
             <div className="row mb-4 g-3">
                 <div className="col-lg-8">
                     <div className="card h-100 shadow-sm">
+                        <div className="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 className="card-title mb-0 fw-bold">
+                                <i className="bi bi-graph-up text-primary me-2"></i>
+                                Artículos Asignados por Mes
+                            </h5>
+                            <span className="badge bg-light text-dark border">
+                                Últimos {byMonth.length} mes(es)
+                            </span>
+                        </div>
+                        <div className="card-body">
+                            <Chart
+                                options={monthlyChartOptions}
+                                series={monthlyChartSeries}
+                                type="line"
+                                height={240}
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-lg-4">
+                    <div className="card h-100 shadow-sm border-primary">
+                        <div className="card-header bg-primary text-white">
+                            <h5 className="card-title mb-0">
+                                <i className="bi bi-speedometer2 me-2"></i>
+                                Progreso General del Jurado
+                            </h5>
+                        </div>
+                        <div className="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <div className="display-6 fw-bold text-primary mb-1">
+                                    {summary.completion_rate}%
+                                </div>
+                                <p className="text-muted small mb-3">
+                                    Has dictaminado <strong>{summary.completed_count}</strong> de{" "}
+                                    <strong>{summary.total_assigned}</strong> artículos asignados.
+                                </p>
+                                <div className="progress mb-3" style={{ height: "14px" }}>
+                                    <div
+                                        className="progress-bar progress-bar-striped bg-primary"
+                                        role="progressbar"
+                                        style={{ width: `${summary.completion_rate}%` }}
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                className="btn btn-outline-primary btn-sm w-100"
+                                onClick={loadReviewerData}
+                            >
+                                <i className="bi bi-arrow-clockwise me-1"></i>Actualizar métricas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Carga de Evaluación por Tópico */}
+            <div className="row mb-4">
+                <div className="col-12">
+                    <div className="card shadow-sm">
                         <div className="card-header bg-white d-flex justify-content-between align-items-center">
                             <h5 className="card-title mb-0 fw-bold">
                                 <i className="bi bi-bar-chart-steps text-primary me-2"></i>
@@ -330,42 +447,6 @@ const ReviewerDashboardSection = () => {
                                     })}
                                 </div>
                             )}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-primary">
-                        <div className="card-header bg-primary text-white">
-                            <h5 className="card-title mb-0">
-                                <i className="bi bi-speedometer2 me-2"></i>
-                                Progreso General del Jurado
-                            </h5>
-                        </div>
-                        <div className="card-body d-flex flex-column justify-content-between">
-                            <div>
-                                <div className="display-6 fw-bold text-primary mb-1">
-                                    {summary.completion_rate}%
-                                </div>
-                                <p className="text-muted small mb-3">
-                                    Has dictaminado <strong>{summary.completed_count}</strong> de{" "}
-                                    <strong>{summary.total_assigned}</strong> artículos asignados.
-                                </p>
-                                <div className="progress mb-3" style={{ height: "14px" }}>
-                                    <div
-                                        className="progress-bar progress-bar-striped bg-primary"
-                                        role="progressbar"
-                                        style={{ width: `${summary.completion_rate}%` }}
-                                    />
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                className="btn btn-outline-primary btn-sm w-100"
-                                onClick={loadReviewerData}
-                            >
-                                <i className="bi bi-arrow-clockwise me-1"></i>Actualizar métricas
-                            </button>
                         </div>
                     </div>
                 </div>
