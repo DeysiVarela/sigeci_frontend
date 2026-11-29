@@ -14,9 +14,11 @@ import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 
 const ArticleFormScreen = () => {
     const { id } = useParams();
+    const isEdit = Boolean(id);
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
+
     const [topics, setTopics] = useState([]);
     const [currentArticle, setCurrentArticle] = useState(null);
 
@@ -29,79 +31,78 @@ const ArticleFormScreen = () => {
     } = useForm({ mode: "onChange" });
 
     useEffect(() => {
-        handlerApp.setLoader(true);
-        const requests = [api.get("topic")];
-        if (id) {
-            requests.push(api.get(`article/${id}`));
-        }
+        let cancelled = false;
 
-        Promise.all(requests)
-            .then(([topicRes, articleRes]) => {
-                if (topicRes.success) {
-                    setTopics(
-                        topicRes.data.map((item) => ({
-                            value: String(item.topic_id),
-                            label: item.topic_subject,
-                        }))
-                    );
-                } else {
-                    handlerApp.showError(topicRes.message);
-                }
-
-                if (id && articleRes) {
-                    if (articleRes.success) {
-                        const art = articleRes.data;
-                        setCurrentArticle(art);
-                        reset({
-                            article_subject: art.article_subject,
-                            topic_id: art.topic_id ? String(art.topic_id) : "",
-                            article_description: art.article_description,
-                            article: art.article,
-                        });
+        const loadInitialData = async () => {
+            handlerApp.setLoader(true);
+            try {
+                const topicRes = await api.get("topic");
+                if (!cancelled) {
+                    if (topicRes.success && Array.isArray(topicRes.data)) {
+                        setTopics(
+                            topicRes.data.map((t) => ({
+                                value: String(t.topic_id),
+                                label: t.topic_subject,
+                            }))
+                        );
                     } else {
-                        handlerApp.showError(articleRes.message);
-                        nav("/article");
+                        handlerApp.showError(topicRes.message || "No se pudieron cargar las líneas temáticas.");
                     }
                 }
-            })
-            .catch((err) => {
-                handlerApp.showError(err.message);
-            })
-            .finally(() => {
-                handlerApp.setLoader(false);
-            });
-    }, [id, reset, nav]);
 
-    const submitData = async (data) => {
+                if (isEdit) {
+                    const articleRes = await api.get(`article/${id}`);
+                    if (!cancelled) {
+                        if (articleRes.success && articleRes.data) {
+                            setCurrentArticle(articleRes.data);
+                            reset({
+                                article_subject: articleRes.data.article_subject || "",
+                                topic_id: articleRes.data.topic_id ? String(articleRes.data.topic_id) : "",
+                                article_description: articleRes.data.article_description || "",
+                                article: articleRes.data.article || "",
+                            });
+                        } else {
+                            handlerApp.showError(articleRes.message || "No se pudo cargar el artículo.");
+                        }
+                    }
+                }
+            } catch (err) {
+                if (!cancelled) handlerApp.showError(err.message);
+            } finally {
+                if (!cancelled) handlerApp.setLoader(false);
+            }
+        };
+
+        loadInitialData();
+        return () => {
+            cancelled = true;
+        };
+    }, [id, isEdit, reset]);
+
+    const submitData = async (formData) => {
         handlerApp.setLoader(true);
         try {
-            const pdfFile = data.pdfFile?.[0];
+            const pdfFile = formData.pdfFile?.[0];
             let articleAttachedUrl = null;
             if (pdfFile) {
                 articleAttachedUrl = await uploadFile(api, pdfFile, "articles");
-                if (!articleAttachedUrl) {
-                    handlerApp.setLoader(false);
-                    handlerApp.showError("No fue posible subir el documento PDF.");
-                    return;
-                }
             }
 
             const payload = {
-                article_subject: data.article_subject.trim(),
-                topic_id: Number(data.topic_id),
-                article_description: data.article_description ? data.article_description.trim() : "",
-                article: data.article.trim(),
+                article_subject: formData.article_subject.trim(),
+                topic_id: Number(formData.topic_id),
+                article_description: (formData.article_description || "").trim(),
+                article: formData.article.trim(),
+                ...(!isEdit ? { article_date: new Date().toISOString().split("T")[0] } : {}),
                 ...(articleAttachedUrl ? { article_attached_url: articleAttachedUrl } : {}),
             };
 
-            let result;
-            if (Boolean(id)) {
-                result = await api.put(`article/${id}`, payload);
-            } else {
-                result = await api.post("article", payload);
-            }
+            const result = isEdit
+                ? await api.put(`article/${id}/update`, payload)
+                : await api.post("article/create", payload);
 
             handlerApp.setLoader(false);
+
             if (result.success) {
                 await handlerApp.showOk(result.message);
                 reset();
@@ -127,7 +128,7 @@ const ArticleFormScreen = () => {
                             <i className="bi bi-arrow-left me-1" />Volver
                         </ButtonSecondary>
                     </div>
-                    <Card title={id ? `Editar Artículo #${id}` : "Crear Artículo"} outline outlineColor="primary">
+                    <Card title={isEdit ? `Editar Artículo #${id}` : "Crear Artículo"} outline outlineColor="primary">
                         <form onSubmit={handleSubmit(submitData)}>
                             <div className="row">
                                 <div className="col-md-6">
@@ -174,10 +175,10 @@ const ArticleFormScreen = () => {
                                 placeholder="Escribe el contenido principal del artículo"
                             />
 
-                            {id && currentArticle?.article_attached_url && (
+                            {isEdit && currentArticle?.article_attached_url && (
                                 <div className="mb-3">
                                     <span className="small text-muted d-block mb-1">
-                                        PDF actual (v{currentArticle.article_attached_version ? currentArticle.article_attached_version : "1.0"}):
+                                        PDF actual (v{currentArticle.article_attached_version || "1.0"}):
                                     </span>
                                     <a
                                         href={currentArticle.article_attached_url}
@@ -193,11 +194,11 @@ const ArticleFormScreen = () => {
 
                             <InputPdf
                                 name="pdfFile"
-                                label={id ? "Reemplazar Documento PDF (opcional)" : "Documento PDF"}
+                                label={isEdit ? "Reemplazar Documento PDF (opcional)" : "Documento PDF"}
                                 register={register}
                                 errors={errors}
                                 maxSizeMB={20}
-                                required={!id}
+                                required={!isEdit}
                             />
 
                             <div className="d-flex justify-content-end gap-2 mt-4">
@@ -207,7 +208,7 @@ const ArticleFormScreen = () => {
                                 />
                                 <ButtonPrimary
                                     type="submit"
-                                    label={id ? "Guardar Cambios" : "Guardar Artículo"}
+                                    label={isEdit ? "Guardar Cambios" : "Guardar Artículo"}
                                 />
                             </div>
                         </form>
