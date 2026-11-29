@@ -59,6 +59,7 @@ const router = createBrowserRouter([
                     { index: true, element: <ComponentsScreen /> },
                     { path: "/components", element: <ComponentsScreen /> },
                     { path: "/home", element: <DashboardScreen /> },
+                    { path: "/dashboard/reviewer", element: <DashboardScreen defaultTab="reviewer" /> },
                     { path: "/article", element: <ArticleScreen /> },
                     { path: "/article/:id", element: <ArticleViewScreen /> },
                     { path: "/article/edit/:id", element: <ArticleFormScreen /> },
