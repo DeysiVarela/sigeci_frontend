@@ -72,7 +72,6 @@ export const useFetch = () => {
             text: "Not permission",
             icon: "warning"
         });
-        nav("/");
     };
 
     // --- INTERCEPTOR DE RESPUESTA PARA REFRESH TOKEN ---

@@ -20,60 +20,95 @@ const ArticleFormScreen = () => {
     const [topics, setTopics] = useState([]);
     const [currentArticle, setCurrentArticle] = useState(null);
 
-    const { register,control,handleSubmit,formState: { errors },reset,} = useForm({ mode: "onChange"});
+    const {
+        register,
+        control,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({ mode: "onChange" });
 
     useEffect(() => {
-        if(id){
-            getArticleById(id);
+        handlerApp.setLoader(true);
+        const requests = [api.get("topic")];
+        if (id) {
+            requests.push(api.get(`article/${id}`));
         }
-    }, []);
 
-    const getArticleById = async (id) => {
-        try {
-            const result = await api.get(`article/${id}`);
-            if(result.success){
-                setCurrentArticle(result.data);
-                reset(result.data);
-            }
-        } catch (err) {
-            handlerApp.showError(err.message);
-        }
-    };
+        Promise.all(requests)
+            .then(([topicRes, articleRes]) => {
+                if (topicRes.success) {
+                    setTopics(
+                        topicRes.data.map((item) => ({
+                            value: String(item.topic_id),
+                            label: item.topic_subject,
+                        }))
+                    );
+                } else {
+                    handlerApp.showError(topicRes.message);
+                }
+
+                if (id && articleRes) {
+                    if (articleRes.success) {
+                        const art = articleRes.data;
+                        setCurrentArticle(art);
+                        reset({
+                            article_subject: art.article_subject,
+                            topic_id: art.topic_id ? String(art.topic_id) : "",
+                            article_description: art.article_description,
+                            article: art.article,
+                        });
+                    } else {
+                        handlerApp.showError(articleRes.message);
+                        nav("/article");
+                    }
+                }
+            })
+            .catch((err) => {
+                handlerApp.showError(err.message);
+            })
+            .finally(() => {
+                handlerApp.setLoader(false);
+            });
+    }, [id, reset, nav]);
 
     const submitData = async (data) => {
         handlerApp.setLoader(true);
         try {
-            // Cargue de fichero
             const pdfFile = data.pdfFile?.[0];
             let articleAttachedUrl = null;
             if (pdfFile) {
                 articleAttachedUrl = await uploadFile(api, pdfFile, "articles");
+                if (!articleAttachedUrl) {
+                    handlerApp.setLoader(false);
+                    handlerApp.showError("No fue posible subir el documento PDF.");
+                    return;
+                }
             }
 
-            // datos de formulario + url de fichero cargado
             const payload = {
-                ...data,
+                article_subject: data.article_subject.trim(),
+                topic_id: Number(data.topic_id),
+                article_description: data.article_description ? data.article_description.trim() : "",
+                article: data.article.trim(),
                 ...(articleAttachedUrl ? { article_attached_url: articleAttachedUrl } : {}),
             };
 
-            // peticion put o post.
             let result;
-            if(Boolean(id)){
+            if (Boolean(id)) {
                 result = await api.put(`article/${id}`, payload);
-            }else{
-                result = await api.post(`article`, payload);
-            }
-
-            if(result.sucess){
-                handlerApp.showOk(result.message);
-            }else{
-                handlerApp.showError(result.message);
+            } else {
+                result = await api.post("article", payload);
             }
 
             handlerApp.setLoader(false);
-
-            reset();
-            await nav("/article");
+            if (result.success) {
+                await handlerApp.showOk(result.message);
+                reset();
+                nav("/article");
+            } else {
+                handlerApp.showError(result.message);
+            }
         } catch (err) {
             handlerApp.setLoader(false);
             handlerApp.showError(err.message);
@@ -89,10 +124,10 @@ const ArticleFormScreen = () => {
                             onClick={() => nav("/article")}
                             className="btn-sm"
                         >
-                            <i className="bi bi-arrow-left me-1"/>Volver
+                            <i className="bi bi-arrow-left me-1" />Volver
                         </ButtonSecondary>
                     </div>
-                    <Card title={ id ? `Editar Artículo #${id}` : "Crear Artículo"} outline outlineColor="primary">
+                    <Card title={id ? `Editar Artículo #${id}` : "Crear Artículo"} outline outlineColor="primary">
                         <form onSubmit={handleSubmit(submitData)}>
                             <div className="row">
                                 <div className="col-md-6">
@@ -142,7 +177,7 @@ const ArticleFormScreen = () => {
                             {id && currentArticle?.article_attached_url && (
                                 <div className="mb-3">
                                     <span className="small text-muted d-block mb-1">
-                                        PDF actual (v{currentArticle.article_attached_version || "1.0"}):
+                                        PDF actual (v{currentArticle.article_attached_version ? currentArticle.article_attached_version : "1.0"}):
                                     </span>
                                     <a
                                         href={currentArticle.article_attached_url}
