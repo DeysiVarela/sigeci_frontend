@@ -64,7 +64,7 @@ const EventDetailScreen = () => {
         try {
             const [eventRes, topicsRes] = await Promise.all([
                 api.get(`event/${id}`),
-                api.get("topic"),
+                api.get("topic").catch(() => null), // un fallo de permisos en tópicos no debe tumbar el detalle
             ]);
 
             if (topicsRes?.success && Array.isArray(topicsRes.data)) {
@@ -97,6 +97,9 @@ const EventDetailScreen = () => {
                 setEventData(null);
             }
         } catch (err) {
+            // useFetch rechaza los HTTP 404: mostramos la pantalla de "no encontrado" en vez de quedar en blanco
+            setNotFound(true);
+            setEventData(null);
             handlerApp.showError(err.message);
         } finally {
             handlerApp.setLoader(false);
@@ -347,9 +350,14 @@ const EventDetailScreen = () => {
                                             topic.topic_id !== null && topic.topic_id === selectedTopicId;
                                         return (
                                             <div
-                                                key={`${topic.topic_id ?? "none"}-${idx}`}
+                                                key={topic.topic_id ?? `none-${idx}`}
                                                 draggable={canUpdate && orderedTopics.length > 1}
-                                                onDragStart={() => setDragTopicIdx(idx)}
+                                                onDragStart={(e) => {
+                                                    e.dataTransfer.effectAllowed = "move";
+                                                    e.dataTransfer.setData("text/plain", String(idx)); // requerido por Firefox
+                                                    setDragTopicIdx(idx);
+                                                }}
+                                                onDragEnd={() => setDragTopicIdx(null)}
                                                 onDragOver={(e) => e.preventDefault()}
                                                 onDrop={() => {
                                                     if (dragTopicIdx !== null) {
@@ -525,7 +533,12 @@ const EventDetailScreen = () => {
                                                 <div
                                                     key={art.article_id}
                                                     draggable={canUpdate && orderedArticles.length > 1}
-                                                    onDragStart={() => setDragArticleIdx(idx)}
+                                                    onDragStart={(e) => {
+                                                        e.dataTransfer.effectAllowed = "move";
+                                                        e.dataTransfer.setData("text/plain", String(idx)); // requerido por Firefox
+                                                        setDragArticleIdx(idx);
+                                                    }}
+                                                    onDragEnd={() => setDragArticleIdx(null)}
                                                     onDragOver={(e) => e.preventDefault()}
                                                     onDrop={() => {
                                                         if (dragArticleIdx !== null) {

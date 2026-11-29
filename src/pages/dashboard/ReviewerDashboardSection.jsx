@@ -4,8 +4,12 @@ import DataTable from "react-data-table-component";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 
+// IN_REVIEW es el estado inicial de una asignación: sigue pendiente para el jurado
+const isPendingStatus = (s) => ["PENDING", "IN_REVIEW"].includes((s || "PENDING").toUpperCase());
+
 const STATUS_BADGE = {
     PENDING: { label: "Pendiente", className: "bg-warning text-dark" },
+    IN_REVIEW: { label: "En revisión", className: "bg-info text-dark" },
     APPROVED: { label: "Aprobado", className: "bg-success text-white" },
     APROBADO: { label: "Aprobado", className: "bg-success text-white" },
     REJECTED: { label: "Rechazado", className: "bg-danger text-white" },
@@ -63,8 +67,8 @@ const ReviewerDashboardSection = () => {
         const term = search.trim().toLowerCase();
         return assignments.filter((item) => {
             const normStatus = (item.status || "PENDING").toUpperCase();
-            if (statusFilter === "PENDING" && normStatus !== "PENDING") return false;
-            if (statusFilter === "COMPLETED" && normStatus === "PENDING") return false;
+            if (statusFilter === "PENDING" && !isPendingStatus(normStatus)) return false;
+            if (statusFilter === "COMPLETED" && isPendingStatus(normStatus)) return false;
             if (statusFilter === "OVERDUE" && !item.is_overdue) return false;
 
             if (!term) return true;

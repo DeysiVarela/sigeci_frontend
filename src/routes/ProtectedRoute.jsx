@@ -12,19 +12,21 @@ const ProtectedRoute = () => {
     useEffect(() => {
         api.get("auth/me")
         .then(res =>{
+            if (!res?.success) {
+                setState("anonymous");
+                return;
+            }
             let permissions = {};
             res.data?.forEach(permission => {
                 permissions[permission.profile_action_action] = permission.profile_action_permissions.split("|");
             });
-            if(res.success){
-                setApp((prev) => ({ ...prev, menu: res.data, permissions }));
-            }
+            setApp((prev) => ({ ...prev, menu: res.data, permissions }));
+            setState("authenticated"); // solo cuando el backend confirmó la sesión
         })
         .catch(err=>{
             console.log(err, "Error");
             setState("anonymous")
         })
-        setState("authenticated");
     }, [app.profile]);
 
     if (state === "checking") {
