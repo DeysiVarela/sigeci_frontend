@@ -1,22 +1,47 @@
 import { useContext, useEffect, useState } from "react";
+import { Navigate } from "react-router";
 import { AppContext } from "../../context/AppContext";
 import ReviewerDashboardSection from "./ReviewerDashboardSection";
+
+const REVIEWER_PROFILES = ["ADMIN", "REVIEWER", "JURADO", "COMMITTEE", "COMITE"];
 
 const DashboardScreen = ({ defaultTab = null }) => {
   const { app } = useContext(AppContext);
 
-  const isReviewerProfile =
-    Boolean(app?.permissions?.["evaluation"]) || Number(app?.profile) === 2;
+  const profileName = String(
+    app?.profileName || app?.profile_name || app?.role || ""
+  )
+    .trim()
+    .toUpperCase();
+
+  // Solo perfiles de jurado/comité/admin (o usuarios con permisos del módulo evaluation) pueden ver Panel Jurado
+  const hasEvaluationPermission =
+    Array.isArray(app?.permissions?.["evaluation"]) &&
+    app.permissions["evaluation"].length > 0;
+
+  const canAccessReviewerDashboard =
+    hasEvaluationPermission || REVIEWER_PROFILES.includes(profileName);
 
   const [activeTab, setActiveTab] = useState(
-    defaultTab || (isReviewerProfile ? "reviewer" : "general")
+    canAccessReviewerDashboard ? defaultTab || "reviewer" : "general"
   );
 
   useEffect(() => {
-    if (!defaultTab && isReviewerProfile) {
+    if (!canAccessReviewerDashboard) {
+      setActiveTab("general");
+    } else if (defaultTab) {
+      setActiveTab(defaultTab);
+    } else {
       setActiveTab("reviewer");
     }
-  }, [defaultTab, isReviewerProfile]);
+  }, [defaultTab, canAccessReviewerDashboard]);
+
+  // Si un AUTHOR intenta entrar directo por URL a /dashboard/reviewer, lo redirigimos a /home
+  if (defaultTab === "reviewer" && !canAccessReviewerDashboard) {
+    return <Navigate to="/home" replace />;
+  }
+
+  const effectiveTab = canAccessReviewerDashboard ? activeTab : "general";
 
   return (
     <>
@@ -26,27 +51,29 @@ const DashboardScreen = ({ defaultTab = null }) => {
           <div className="row align-items-center">
             <div className="col-sm-6">
               <h1 className="mb-0 fs-3">
-                {activeTab === "reviewer" ? "Dashboard Jurado" : "Dashboard General"}
+                {effectiveTab === "reviewer" ? "Dashboard Jurado" : "Dashboard General"}
               </h1>
             </div>
-            <div className="col-sm-6 d-flex justify-content-sm-end mt-2 mt-sm-0">
-              <div className="btn-group btn-group-sm shadow-sm" role="group" aria-label="Tipo de Dashboard">
-                <button
-                  type="button"
-                  className={`btn ${activeTab === "reviewer" ? "btn-primary" : "btn-outline-primary"}`}
-                  onClick={() => setActiveTab("reviewer")}
-                >
-                  <i className="bi bi-award me-1"></i>Panel Jurado
-                </button>
-                <button
-                  type="button"
-                  className={`btn ${activeTab === "general" ? "btn-primary" : "btn-outline-primary"}`}
-                  onClick={() => setActiveTab("general")}
-                >
-                  <i className="bi bi-grid-1x2 me-1"></i>Panel General
-                </button>
+            {canAccessReviewerDashboard && (
+              <div className="col-sm-6 d-flex justify-content-sm-end mt-2 mt-sm-0">
+                <div className="btn-group btn-group-sm shadow-sm" role="group" aria-label="Tipo de Dashboard">
+                  <button
+                    type="button"
+                    className={`btn ${effectiveTab === "reviewer" ? "btn-primary" : "btn-outline-primary"}`}
+                    onClick={() => setActiveTab("reviewer")}
+                  >
+                    <i className="bi bi-award me-1"></i>Panel Jurado
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${effectiveTab === "general" ? "btn-primary" : "btn-outline-primary"}`}
+                    onClick={() => setActiveTab("general")}
+                  >
+                    <i className="bi bi-grid-1x2 me-1"></i>Panel General
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -54,7 +81,7 @@ const DashboardScreen = ({ defaultTab = null }) => {
       {/* App Content */}
       <div className="app-content">
         <div className="container-fluid">
-          {activeTab === "reviewer" ? (
+          {effectiveTab === "reviewer" ? (
             <ReviewerDashboardSection />
           ) : (
             <>
