@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 import InputEmail from "../../components/inputs/InputEmail";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
+
+const EMAIL_MAX = 120;
+const CAPTCHA_MISSING = "Completa el CAPTCHA para continuar.";
 
 const markRecoverySent = (email) => {
     sessionStorage.setItem("recovery_email", email);
@@ -15,23 +19,62 @@ const ForgotPasswordScreen = () => {
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
+    const captchaRef = useRef(null);
 
-    const { control, handleSubmit, formState: { errors } } = useForm();
+    const [captchaToken, setCaptchaToken] = useState("");
+    const [submitError, setSubmitError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const captchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
-    const [error, setError] = useState("");
-    
+    const { control, handleSubmit, formState: { errors } } = useForm({
+        mode: "onTouched",
+    });
+
+    const resetCaptcha = () => {
+        captchaRef.current?.reset();
+        setCaptchaToken("");
+    };
+
     const submitData = async (data) => {
+        if (!captchaSiteKey) {
+            setSubmitError("El CAPTCHA no está configurado. Comunícate con soporte.");
+            return;
+        }
+        if (!captchaToken) {
+            setSubmitError(CAPTCHA_MISSING);
+            return;
+        }
+
+        const cleanEmail = (data.email || "").trim().toLowerCase();
+        setSubmitError("");
+        setIsSubmitting(true);
         handlerApp.setLoader(true);
-        setError("");
         try {
-            await api.post("auth/password/forgot", { email: data.email });
+            const res = await api.post(
+                "auth/password/forgot",
+                { email: cleanEmail },
+                null,
+                captchaToken
+            );
             handlerApp.setLoader(false);
-            markRecoverySent(data.email);
-            nav("/reset-pin");
+            if (res.success) {
+                markRecoverySent(cleanEmail);
+                nav("/reset-pin");
+            } else {
+                setSubmitError(res.message || "No fue posible enviar el código.");
+                resetCaptcha();
+            }
         } catch (requestError) {
-            setError(requestError.message || "No fue posible enviar el código.");
+            setSubmitError(requestError.message || "No fue posible enviar el código.");
+            resetCaptcha();
+        } finally {
+            setIsSubmitting(false);
             handlerApp.setLoader(false);
         }
+    };
+
+    const submitForm = (event) => {
+        void handleSubmit(submitData)(event);
     };
 
     return (
@@ -47,25 +90,60 @@ const ForgotPasswordScreen = () => {
                             Te enviaremos un PIN de 6 dígitos a tu correo.
                         </p>
 
-                        <form>
+                        <form onSubmit={submitForm} noValidate>
                             <InputEmail
                                 control={control}
                                 label="Correo electrónico"
                                 name="email"
                                 errors={errors.email}
+                                rules={{
+                                    validate: (value) =>
+                                        (value || "").trim().length <= EMAIL_MAX || `Máximo ${EMAIL_MAX} caracteres`,
+                                }}
                                 required={true}
                             />
 
+                            <div className="mb-3" aria-describedby="captcha-error">
+                                {captchaSiteKey ? (
+                                    <ReCAPTCHA
+                                        ref={captchaRef}
+                                        sitekey={captchaSiteKey}
+                                        onChange={(token) => {
+                                            setCaptchaToken(token || "");
+                                            setSubmitError("");
+                                        }}
+                                        onExpired={() => setCaptchaToken("")}
+                                        onErrored={() => {
+                                            setCaptchaToken("");
+                                            setSubmitError("No pudimos cargar el CAPTCHA. Inténtalo nuevamente.");
+                                        }}
+                                    />
+                                ) : (
+                                    <p className="small text-danger mb-0" role="alert">
+                                        El CAPTCHA no está configurado. Comunícate con soporte.
+                                    </p>
+                                )}
+                                {!captchaToken && submitError === CAPTCHA_MISSING && (
+                                    <p id="captcha-error" className="small text-danger mt-1 mb-0" role="alert">
+                                        Completa el CAPTCHA antes de enviar.
+                                    </p>
+                                )}
+                            </div>
+
+                            {submitError && submitError !== CAPTCHA_MISSING && (
+                                <div className="alert alert-danger" role="alert">{submitError}</div>
+                            )}
+
                             <ButtonPrimary
-                                label="Enviar código"
+                                label={isSubmitting ? "Enviando código..." : "Enviar código"}
                                 className="w-100"
-                                onClick={handleSubmit(submitData)}
+                                type="submit"
+                                disabled={isSubmitting}
                             />
-                            {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
                         </form>
 
                         <p className="mt-3 mb-0 text-center">
-                            <a href="/login">Volver al login</a>
+                            <Link to="/login">Volver al login</Link>
                         </p>
                     </div>
                 </div>
