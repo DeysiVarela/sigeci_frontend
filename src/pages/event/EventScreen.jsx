@@ -1,0 +1,394 @@
+import { useContext, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import DataTable from "react-data-table-component";
+import HandlerApp from "../../utils/HandlerApp";
+import { useFetch } from "../../hooks/useFetch";
+import { AppContext } from "../../context/AppContext";
+import Modal from "../../components/modals/Modal";
+import ButtonSecondary from "../../components/buttons/ButtonSecondary";
+import EventCalendarView from "./EventCalendarView";
+import EventFormModal from "./EventFormModal";
+
+const formatEventDate = (isoString) => {
+    if (!isoString) return "—";
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return isoString;
+    return d.toLocaleString("es-CO", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+};
+
+const EventScreen = () => {
+    const navigate = useNavigate();
+    const api = useFetch();
+    const handlerApp = HandlerApp();
+    const { app } = useContext(AppContext);
+
+    const [events, setEvents] = useState([]);
+    const [viewMode, setViewMode] = useState("table"); // "table" | "calendar"
+    const [search, setSearch] = useState("");
+    const [formModalOpen, setFormModalOpen] = useState(false);
+    const [editingEvent, setEditingEvent] = useState(null);
+    const [deletingEvent, setDeletingEvent] = useState(null);
+
+    const eventPermissions = app?.permissions?.["event"] || [];
+    const canView = eventPermissions.includes("view");
+    const canCreate = eventPermissions.includes("create");
+    const canUpdate = eventPermissions.includes("update");
+    const canDelete = eventPermissions.includes("delete");
+
+    const getEvents = () => {
+        handlerApp.setLoader(true);
+        api.get("event")
+            .then((res) => {
+                if (res.success && Array.isArray(res.data)) {
+                    setEvents(res.data);
+                } else {
+                    setEvents([]);
+                }
+            })
+            .catch((err) => {
+                setEvents([]);
+                handlerApp.showError(err.message);
+            })
+            .finally(() => {
+                handlerApp.setLoader(false);
+            });
+    };
+
+    useEffect(() => {
+        getEvents();
+    }, []);
+
+    const filteredEvents = useMemo(() => {
+        const term = search.trim().toLowerCase();
+        if (!term) return events;
+        return events.filter(
+            (ev) =>
+                (ev.event_name || "").toLowerCase().includes(term) ||
+                (ev.event_description || "").toLowerCase().includes(term) ||
+                (ev.event_address || "").toLowerCase().includes(term)
+        );
+    }, [events, search]);
+
+    const handleOpenCreate = () => {
+        setEditingEvent(null);
+        setFormModalOpen(true);
+    };
+
+    const handleOpenEdit = (ev) => {
+        setEditingEvent(ev);
+        setFormModalOpen(true);
+    };
+
+    const handleSaveEvent = async (payload) => {
+        handlerApp.setLoader(true);
+        try {
+            const res = editingEvent
+                ? await api.put(`event/${editingEvent.event_id}/update`, payload)
+                : await api.post("event/create", payload);
+            handlerApp.setLoader(false);
+
+            if (res.success) {
+                setFormModalOpen(false);
+                setEditingEvent(null);
+                await handlerApp.showOk(res.message);
+                getEvents();
+            } else {
+                handlerApp.showError(res.message);
+            }
+        } catch (err) {
+            handlerApp.setLoader(false);
+            handlerApp.showError(err.message);
+        }
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deletingEvent) return;
+        const targetId = deletingEvent.event_id;
+        handlerApp.setLoader(true);
+        try {
+            const res = await api.deleteMethod(`event/${targetId}/delete`);
+            setDeletingEvent(null);
+            handlerApp.setLoader(false);
+            if (res.success) {
+                await handlerApp.showOk(res.message);
+                getEvents();
+            } else {
+                handlerApp.showError(res.message);
+            }
+        } catch (err) {
+            setDeletingEvent(null);
+            handlerApp.setLoader(false);
+            handlerApp.showError(err.message);
+        }
+    };
+
+    const columns = [
+        {
+            name: "ID",
+            selector: (row) => row.event_id,
+            sortable: true,
+            center: true,
+            grow: 0.4,
+            cell: (row) => `#${row.event_id}`,
+        },
+        {
+            name: "Evento",
+            selector: (row) => row.event_name,
+            sortable: true,
+            grow: 2.5,
+            cell: (row) => (
+                <div className="w-100 overflow-hidden py-1">
+                    <Link
+                        to={`/event/${row.event_id}`}
+                        className="d-block text-primary fw-semibold text-truncate text-decoration-none"
+                        title={row.event_name}
+                    >
+                        {row.event_name}
+                    </Link>
+                    <small className="text-muted d-block text-truncate" title={row.event_description || ""}>
+                        {row.event_description || "Sin descripción"}
+                    </small>
+                </div>
+            ),
+        },
+        {
+            name: "Ubicación",
+            selector: (row) => row.event_address || "",
+            sortable: true,
+            grow: 1.5,
+            cell: (row) => (
+                <span className="text-truncate d-block w-100" title={row.event_address || "—"}>
+                    <i className="bi bi-geo-alt text-secondary me-1"></i>
+                    {row.event_address || "—"}
+                </span>
+            ),
+        },
+        {
+            name: "Fecha y Hora",
+            selector: (row) => row.event_date || "",
+            sortable: true,
+            grow: 1.5,
+            cell: (row) => (
+                <span className="small text-nowrap">
+                    <i className="bi bi-clock text-primary me-1"></i>
+                    {formatEventDate(row.event_date)}
+                </span>
+            ),
+        },
+        {
+            name: "Agenda",
+            selector: (row) => row.schedule_count ?? 0,
+            sortable: true,
+            center: true,
+            grow: 0.9,
+            cell: (row) => (
+                <span className="badge bg-light text-dark border">
+                    {row.schedule_count ?? 0} franjas
+                </span>
+            ),
+        },
+        {
+            name: "Acciones",
+            ignoreRowClick: true,
+            center: true,
+            grow: 1.4,
+            cell: (row) => (
+                <div className="table-actions">
+                    {canView && (
+                        <button
+                            type="button"
+                            className="btn-table-action btn-table-view"
+                            title="Ver detalle y agenda"
+                            aria-label="Ver detalle y agenda"
+                            onClick={() => navigate(`/event/${row.event_id}`)}
+                        >
+                            <i className="bi bi-eye"></i>
+                        </button>
+                    )}
+                    {canUpdate && (
+                        <button
+                            type="button"
+                            className="btn-table-action btn-table-edit"
+                            title="Editar evento"
+                            aria-label="Editar evento"
+                            onClick={() => handleOpenEdit(row)}
+                        >
+                            <i className="bi bi-pencil"></i>
+                        </button>
+                    )}
+                    {canDelete && (
+                        <button
+                            type="button"
+                            className="btn-table-action btn-table-delete"
+                            title="Eliminar evento"
+                            aria-label="Eliminar evento"
+                            onClick={() => setDeletingEvent(row)}
+                        >
+                            <i className="bi bi-trash"></i>
+                        </button>
+                    )}
+                </div>
+            ),
+        },
+    ];
+
+    return (
+        <div className="container-fluid p-4">
+            {/* Cabecera */}
+            <div className="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom gap-3">
+                <div>
+                    <h2 className="fw-bold mb-1 d-flex align-items-center gap-2">
+                        <i className="bi bi-calendar-event-fill text-primary"></i>
+                        Gestión de Eventos
+                    </h2>
+                    <p className="text-secondary mb-0">
+                        Consulta el cronograma académico en vista de tabla o calendario y gestiona sus tópicos.
+                    </p>
+                </div>
+
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                    <div className="btn-group shadow-sm" role="group" aria-label="Cambiar vista">
+                        <button
+                            type="button"
+                            className={`btn btn-sm d-flex align-items-center gap-1 ${
+                                viewMode === "table" ? "btn-primary" : "btn-outline-primary"
+                            }`}
+                            onClick={() => setViewMode("table")}
+                        >
+                            <i className="bi bi-table"></i>
+                            <span>Tabla</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`btn btn-sm d-flex align-items-center gap-1 ${
+                                viewMode === "calendar" ? "btn-primary" : "btn-outline-primary"
+                            }`}
+                            onClick={() => setViewMode("calendar")}
+                        >
+                            <i className="bi bi-calendar3"></i>
+                            <span>Calendario</span>
+                        </button>
+                    </div>
+
+                    {canCreate && (
+                        <button
+                            type="button"
+                            className="btn btn-primary btn-sm shadow-sm d-flex align-items-center gap-2 py-2 px-3"
+                            onClick={handleOpenCreate}
+                        >
+                            <i className="bi bi-plus-circle"></i>
+                            <span>Nuevo Evento</span>
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* Barra de búsqueda */}
+            <div className="row mb-3">
+                <div className="col-md-5 col-lg-4">
+                    <div className="input-group">
+                        <span className="input-group-text bg-white">
+                            <i className="bi bi-search text-muted"></i>
+                        </span>
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Buscar por nombre, lugar o descripción..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={() => setSearch("")}
+                            >
+                                <i className="bi bi-x-lg"></i>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* Vista seleccionada */}
+            {viewMode === "table" ? (
+                <div className="border rounded bg-white">
+                    <DataTable
+                        columns={columns}
+                        data={filteredEvents}
+                        pagination
+                        paginationPerPage={10}
+                        paginationRowsPerPageOptions={[10, 25, 50]}
+                        responsive
+                        highlightOnHover
+                        noDataComponent={
+                            <div className="py-5 text-center text-muted">
+                                <i className="bi bi-calendar-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                <p className="mb-0">No hay eventos registrados para mostrar.</p>
+                            </div>
+                        }
+                    />
+                </div>
+            ) : (
+                <EventCalendarView
+                    events={filteredEvents}
+                    canEdit={canUpdate}
+                    onEditEvent={handleOpenEdit}
+                />
+            )}
+
+            {/* Modal Crear / Editar */}
+            <EventFormModal
+                show={formModalOpen}
+                onClose={() => {
+                    setFormModalOpen(false);
+                    setEditingEvent(null);
+                }}
+                initialEvent={editingEvent}
+                onSubmitEvent={handleSaveEvent}
+            />
+
+            {/* Modal Eliminar */}
+            <Modal
+                show={Boolean(deletingEvent)}
+                onClose={() => setDeletingEvent(null)}
+                title="Confirmar Eliminación de Evento"
+                size="md"
+                footer={
+                    <>
+                        <ButtonSecondary label="Cancelar" onClick={() => setDeletingEvent(null)} />
+                        <button
+                            type="button"
+                            className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
+                            onClick={handleConfirmDelete}
+                        >
+                            <i className="bi bi-trash-fill"></i>
+                            <span>Sí, eliminar</span>
+                        </button>
+                    </>
+                }
+            >
+                {deletingEvent && (
+                    <div className="text-center py-3">
+                        <div className="text-danger mb-3">
+                            <i className="bi bi-exclamation-triangle-fill" style={{ fontSize: "3rem" }}></i>
+                        </div>
+                        <h5 className="fw-bold text-dark">¿Eliminar este evento?</h5>
+                        <p className="text-muted px-3 mb-0">
+                            Se eliminará <strong>{deletingEvent.event_name}</strong> junto con todas sus franjas de programación.
+                        </p>
+                    </div>
+                )}
+            </Modal>
+        </div>
+    );
+};
+
+export default EventScreen;
