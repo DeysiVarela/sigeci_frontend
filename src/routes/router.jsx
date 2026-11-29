@@ -14,6 +14,7 @@ import UserFormScreen from "../pages/users/UserFormScreen";
 import UserViewScreen from "../pages/users/UserViewScreen";
 import UserProfileScreen from "../pages/users/UserProfileScreen";
 import EventScreen from "../pages/event/EventScreen";
+import EventDetailScreen from "../pages/event/EventDetailScreen";
 import Container from "../theme/containers/Container";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
                     { path: "/users/create", element: <UserFormScreen /> },
                     { path: "/profile", element: <UserProfileScreen /> },
                     { path: "/event", element: <EventScreen /> },
+                    { path: "/event/:id", element: <EventDetailScreen /> },
                 ]
             }
         ]
