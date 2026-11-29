@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import InputText from "../../components/inputs/InputText";
 import InputEmail from "../../components/inputs/InputEmail";
 import InputPassword from "../../components/inputs/InputPassword";
@@ -12,6 +13,7 @@ import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 
 const UserProfileScreen = () => {
+    const { t } = useTranslation();
     const handlerApp = HandlerApp();
     const api = useFetch();
     const { app, setApp } = useContext(AppContext);
@@ -167,10 +169,10 @@ const UserProfileScreen = () => {
         <div className="container-fluid pt-4">
             <div className="row justify-content-center">
                 <div className="col-md-8 col-lg-7">
-                    <Card title="Mi Perfil" outline outlineColor="primary">
+                    <Card title={t("profileScreen.title")} outline outlineColor="primary">
                         {profilesLabel && (
                             <div className="mb-3">
-                                <span className="text-muted small me-2">Perfiles asignados:</span>
+                                <span className="text-muted small me-2">{t("profileScreen.assignedProfiles")}</span>
                                 <span className="badge bg-light text-dark border">
                                     <i className="bi bi-person-badge me-1 text-primary"></i>
                                     {profilesLabel}
@@ -182,7 +184,7 @@ const UserProfileScreen = () => {
                                 <div className="col-md-6">
                                     <InputText
                                         control={profileControl}
-                                        label="Nombre"
+                                        label={t("profileScreen.firstName")}
                                         name="user_name"
                                         errors={profileErrors.user_name}
                                         required={true}
@@ -191,7 +193,7 @@ const UserProfileScreen = () => {
                                 <div className="col-md-6">
                                     <InputText
                                         control={profileControl}
-                                        label="Apellido"
+                                        label={t("profileScreen.lastName")}
                                         name="user_lastname"
                                         errors={profileErrors.user_lastname}
                                         required={true}
@@ -201,7 +203,7 @@ const UserProfileScreen = () => {
 
                             <InputEmail
                                 control={profileControl}
-                                label="Correo electrónico"
+                                label={t("profileScreen.email")}
                                 name="user_email"
                                 errors={profileErrors.user_email}
                                 required={true}
@@ -209,21 +211,21 @@ const UserProfileScreen = () => {
 
                             <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                                 <ButtonPrimary
-                                    label="Guardar cambios"
+                                    label={t("profileScreen.saveChanges")}
                                     type="submit"
                                 />
                             </div>
                         </form>
                     </Card>
 
-                    <Card title="Cambiar Contraseña" outline outlineColor="secondary">
+                    <Card title={t("profileScreen.changePasswordTitle")} outline outlineColor="secondary">
                         {!showPasswordSection ? (
                             <div className="text-center py-3">
                                 <p className="text-muted mb-3">
-                                    Por seguridad, puedes actualizar tu contraseña desde aquí.
+                                    {t("profileScreen.changePasswordDesc")}
                                 </p>
                                 <ButtonPrimary
-                                    label="Cambiar mi contraseña"
+                                    label={t("profileScreen.changeMyPassword")}
                                     onClick={() => setShowPasswordSection(true)}
                                 />
                             </div>
@@ -231,21 +233,21 @@ const UserProfileScreen = () => {
                             <form onSubmit={handlePasswordSubmit(submitPassword)}>
                                 <InputPassword
                                     control={passwordControl}
-                                    label="Contraseña actual"
+                                    label={t("profileScreen.currentPassword")}
                                     name="current_password"
                                     errors={passwordErrors.current_password}
                                     required={true}
                                 />
                                 <InputPassword
                                     control={passwordControl}
-                                    label="Nueva contraseña"
+                                    label={t("profileScreen.newPassword")}
                                     name="new_password"
                                     errors={passwordErrors.new_password}
                                     required={true}
                                 />
                                 <InputPassword
                                     control={passwordControl}
-                                    label="Confirmar nueva contraseña"
+                                    label={t("profileScreen.confirmPassword")}
                                     name="confirm_password"
                                     errors={passwordErrors.confirm_password}
                                     required={true}
@@ -253,7 +255,7 @@ const UserProfileScreen = () => {
                                         minLength: { value: 0, message: "" },
                                         pattern: { value: /^[\s\S]*$/, message: "" },
                                         validate: (value) =>
-                                            value === newPassword || "Las contraseñas no coinciden",
+                                            value === newPassword || t("profileScreen.passwordsMismatch"),
                                     }}
                                 />
                                 <div className="d-flex justify-content-end gap-2 mt-3">
@@ -265,10 +267,10 @@ const UserProfileScreen = () => {
                                             resetPassword();
                                         }}
                                     >
-                                        Cancelar
+                                        {t("profileScreen.cancel")}
                                     </button>
                                     <ButtonPrimary
-                                        label="Actualizar contraseña"
+                                        label={t("profileScreen.updatePassword")}
                                         type="submit"
                                     />
                                 </div>
@@ -277,12 +279,12 @@ const UserProfileScreen = () => {
                     </Card>
 
                     {app?.permissions?.["me"]?.includes("delete") && (
-                        <Card title="Zona de Peligro" outline outlineColor="danger" className="mt-4">
+                        <Card title={t("profileScreen.dangerZone")} outline outlineColor="danger" className="mt-4">
                             <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
                                 <div>
-                                    <h6 className="fw-bold text-danger mb-1">Eliminar mi cuenta</h6>
+                                    <h6 className="fw-bold text-danger mb-1">{t("profileScreen.deleteAccountTitle")}</h6>
                                     <p className="text-muted small mb-0">
-                                        Al eliminar tu cuenta perderás el acceso al sistema de forma permanente.
+                                        {t("profileScreen.deleteAccountDesc")}
                                     </p>
                                 </div>
                                 <button
@@ -290,7 +292,7 @@ const UserProfileScreen = () => {
                                     className="btn btn-danger"
                                     onClick={() => setDeleteModalOpen(true)}
                                 >
-                                    <i className="bi bi-trash me-1"></i> Eliminar cuenta
+                                    <i className="bi bi-trash me-1"></i> {t("profileScreen.deleteAccountBtn")}
                                 </button>
                             </div>
                         </Card>
@@ -301,18 +303,18 @@ const UserProfileScreen = () => {
             <Modal
                 show={deleteModalOpen}
                 onClose={closeDeleteModal}
-                title="Confirmar Eliminación de Cuenta"
+                title={t("profileScreen.deleteModalTitle")}
                 size="md"
                 footer={
                     <>
-                        <ButtonSecondary label="Cancelar" onClick={closeDeleteModal} />
+                        <ButtonSecondary label={t("profileScreen.cancel")} onClick={closeDeleteModal} />
                         <button
                             type="submit"
                             form="delete-account-form"
                             className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
                         >
                             <i className="bi bi-trash-fill"></i>
-                            <span>Sí, eliminar mi cuenta</span>
+                            <span>{t("profileScreen.confirmDeleteBtn")}</span>
                         </button>
                     </>
                 }
@@ -321,12 +323,12 @@ const UserProfileScreen = () => {
                     <div className="text-center mb-3">
                         <i className="bi bi-exclamation-triangle-fill text-danger" style={{ fontSize: "2.5rem" }}></i>
                         <p className="text-muted mt-2 mb-0">
-                            Esta acción desactivará tu cuenta y cerrará tu sesión. Ingresa tu contraseña actual para confirmar.
+                            {t("profileScreen.deleteModalDesc")}
                         </p>
                     </div>
                     <InputPassword
                         control={deleteControl}
-                        label="Contraseña actual"
+                        label={t("profileScreen.currentPassword")}
                         name="user_password"
                         errors={deleteErrors.user_password}
                         required={true}

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import Modal from "../../components/modals/Modal";
 import InputSelect from "../../components/inputs/InputSelect";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
@@ -12,6 +13,7 @@ const ScheduleFormModal = ({
     initialSchedule = null,
     onSubmitSchedule,
 }) => {
+    const { t } = useTranslation();
     const isEdit = Boolean(initialSchedule?.schedule_id);
 
     const {
@@ -51,14 +53,22 @@ const ScheduleFormModal = ({
         <Modal
             show={show}
             onClose={onClose}
-            title={isEdit ? `Editar Franja #${initialSchedule.schedule_id}` : "Agregar Franja al Cronograma"}
+            title={
+                isEdit
+                    ? t("eventScreen.detail.scheduleModal.editTitle", { id: initialSchedule.schedule_id })
+                    : t("eventScreen.detail.scheduleModal.createTitle")
+            }
             size="md"
             footer={
                 <>
-                    <ButtonSecondary label="Cancelar" onClick={onClose} />
+                    <ButtonSecondary label={t("eventScreen.detail.scheduleModal.cancel")} onClick={onClose} />
                     <ButtonPrimary
                         type="button"
-                        label={isEdit ? "Guardar Cambios" : "Agregar Franja"}
+                        label={
+                            isEdit
+                                ? t("eventScreen.detail.scheduleModal.save")
+                                : t("eventScreen.detail.scheduleModal.add")
+                        }
                         onClick={handleSubmit(handleFormSubmit)}
                     />
                 </>
@@ -67,23 +77,23 @@ const ScheduleFormModal = ({
             <form id="schedule-form-modal" onSubmit={handleSubmit(handleFormSubmit)}>
                 <InputSelect
                     control={control}
-                    label="Línea Temática / Tópico"
+                    label={t("eventScreen.detail.scheduleModal.topicLabel")}
                     name="topic_id"
                     options={topics}
                     errors={errors.topic_id}
                     required={true}
-                    placeholder="Selecciona un tópico"
+                    placeholder={t("eventScreen.detail.scheduleModal.topicPlaceholder")}
                 />
 
                 <div className="mb-3">
                     <label className="form-label fw-semibold">
-                        Hora de Inicio <span className="text-danger">*</span>
+                        {t("eventScreen.detail.scheduleModal.hourLabel")} <span className="text-danger">*</span>
                     </label>
                     <input
                         type="time"
                         className={`form-control ${errors.schedule_hour ? "is-invalid" : ""}`}
                         {...register("schedule_hour", {
-                            required: "La hora es obligatoria",
+                            required: t("eventScreen.detail.scheduleModal.hourRequired"),
                         })}
                     />
                     {errors.schedule_hour && (

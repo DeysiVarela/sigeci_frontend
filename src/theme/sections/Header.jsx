@@ -6,7 +6,7 @@ import { useFetch } from "../../hooks/useFetch";
 
 const Header = ({ onToggleSidebar }) => {
 
-	const { i18n } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const { app, setApp } = useContext(AppContext);
 	const { logout } = useFetch();
 
@@ -42,6 +42,8 @@ const Header = ({ onToggleSidebar }) => {
 		i18n.changeLanguage(language);
 	};
 
+	const currentLocale = (languageSelected || "es").startsWith("en") ? "en-US" : "es-CO";
+
 	return (
 		<nav className="app-header navbar navbar-expand bg-body">
 			<div className="container-fluid">
@@ -71,16 +73,18 @@ const Header = ({ onToggleSidebar }) => {
 								id="profile-selector-menu"
 								data-bs-toggle="dropdown"
 								aria-expanded="false"
-								aria-label="Seleccionar perfil"
+								aria-label={t("header.selectProfile")}
 							>
 								<i className="bi bi-person-badge" aria-hidden="true"></i>
 								<span className="d-none d-sm-inline small fw-semibold">
-									{activeProfile?.name || "Perfil"}
+									{activeProfile?.name || t("header.profile")}
 								</span>
 							</button>
 							<ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profile-selector-menu">
 								<li>
-									<h6 className="dropdown-header">Perfil actual: {activeProfile?.name || "Perfil"}</h6>
+									<h6 className="dropdown-header">
+										{t("header.currentProfile")}: {activeProfile?.name || t("header.profile")}
+									</h6>
 								</li>
 								{profiles.map((profile) => {
 									const isSelected = Number(profile.id) === activeProfileId;
@@ -109,7 +113,7 @@ const Header = ({ onToggleSidebar }) => {
 							id="language-menu"
 							data-bs-toggle="dropdown"
 							aria-expanded="false"
-							aria-label="Change language"	
+							aria-label={t("header.changeLanguage")}	
 						>
 							<i className="bi bi-translate" aria-hidden="true"></i>
 						</a>
@@ -151,17 +155,17 @@ const Header = ({ onToggleSidebar }) => {
 								<img
 									src="https://img.magnific.com/vector-gratis/establecimiento-circulos-usuarios_78370-4704.jpg"
 									className="rounded-circle shadow"
-									alt="Usuario X"
+									alt={app?.name || t("header.profile")}
 									style={{ width: '45px', height: '45px', display: "block", marginLeft: "auto", marginRight: "auto" }}
 								/>
 								<p>
 									{app?.name}
-									<small>Miembro desde {new Date().toLocaleDateString()}</small>
+									<small>{t("header.memberSince", { date: new Date().toLocaleDateString(currentLocale) })}</small>
 								</p>
 							</li>
 							<li className="user-footer">
-								<Link to="/profile" className="btn btn-outline-secondary">Perfil</Link>
-								<button type="button" className="btn btn-outline-danger float-end" onClick={async () => { await logout(); window.location.href = "/login"; }}>Cerrar sesión</button>
+								<Link to="/profile" className="btn btn-outline-secondary">{t("header.profile")}</Link>
+								<button type="button" className="btn btn-outline-danger float-end" onClick={async () => { await logout(); window.location.href = "/login"; }}>{t("header.logout")}</button>
 							</li>
 						</ul>
 					</li>

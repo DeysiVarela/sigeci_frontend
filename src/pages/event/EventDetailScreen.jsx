@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import HandlerApp from "../../utils/HandlerApp";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
@@ -9,11 +10,11 @@ import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import ScheduleFormModal from "./ScheduleFormModal";
 
-const formatEventDate = (isoString) => {
+const formatEventDate = (isoString, locale = "es-CO") => {
     if (!isoString) return "—";
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleString("es-CO", {
+    return d.toLocaleString(locale, {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -31,11 +32,14 @@ const arrayMove = (list, fromIdx, toIdx) => {
 };
 
 const EventDetailScreen = () => {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const api = useFetch();
     const handlerApp = HandlerApp();
     const { app } = useContext(AppContext);
+
+    const currentLocale = (i18n.language || "es").startsWith("en") ? "en-US" : "es-CO";
 
     const [eventData, setEventData] = useState(null);
     const [notFound, setNotFound] = useState(false);
@@ -64,14 +68,14 @@ const EventDetailScreen = () => {
         try {
             const [eventRes, topicsRes] = await Promise.all([
                 api.get(`event/${id}`),
-                api.get("topic").catch(() => null), // un fallo de permisos en tópicos no debe tumbar el detalle
+                api.get("topic").catch(() => null),
             ]);
 
             if (topicsRes?.success && Array.isArray(topicsRes.data)) {
                 setAllTopics(
-                    topicsRes.data.map((t) => ({
-                        value: String(t.topic_id),
-                        label: t.topic_subject,
+                    topicsRes.data.map((tp) => ({
+                        value: String(tp.topic_id),
+                        label: tp.topic_subject,
                     }))
                 );
             }
@@ -85,9 +89,9 @@ const EventDetailScreen = () => {
                 setOrderedTopics(topicsList);
                 setTopicsDirty(false);
 
-                const assignableTopics = topicsList.filter((t) => t.topic_id !== null);
+                const assignableTopics = topicsList.filter((tp) => tp.topic_id !== null);
                 setSelectedTopicId((prev) => {
-                    if (prev !== null && assignableTopics.some((t) => t.topic_id === prev)) {
+                    if (prev !== null && assignableTopics.some((tp) => tp.topic_id === prev)) {
                         return prev;
                     }
                     return assignableTopics.length > 0 ? assignableTopics[0].topic_id : null;
@@ -97,7 +101,6 @@ const EventDetailScreen = () => {
                 setEventData(null);
             }
         } catch (err) {
-            // useFetch rechaza los HTTP 404: mostramos la pantalla de "no encontrado" en vez de quedar en blanco
             setNotFound(true);
             setEventData(null);
             handlerApp.showError(err.message);
@@ -112,7 +115,7 @@ const EventDetailScreen = () => {
 
     const activeTopic = useMemo(() => {
         if (selectedTopicId === null) return null;
-        return orderedTopics.find((t) => t.topic_id === selectedTopicId) || null;
+        return orderedTopics.find((tp) => tp.topic_id === selectedTopicId) || null;
     }, [orderedTopics, selectedTopicId]);
 
     useEffect(() => {
@@ -124,7 +127,6 @@ const EventDetailScreen = () => {
         setArticlesDirty(false);
     }, [activeTopic]);
 
-    // --- Handlers de ordenamiento de Tópicos ---
     const moveTopic = (fromIdx, toIdx) => {
         if (toIdx < 0 || toIdx >= orderedTopics.length || fromIdx === toIdx) return;
         setOrderedTopics((prev) => arrayMove(prev, fromIdx, toIdx));
@@ -133,7 +135,7 @@ const EventDetailScreen = () => {
 
     const handleSaveTopicsOrder = async () => {
         const topicIds = orderedTopics
-            .map((t) => t.topic_id)
+            .map((tp) => tp.topic_id)
             .filter((tid) => tid !== null && tid !== undefined);
 
         if (topicIds.length === 0) return;
@@ -156,7 +158,6 @@ const EventDetailScreen = () => {
         }
     };
 
-    // --- Handlers de ordenamiento de Artículos del Tópico seleccionado ---
     const moveArticle = (fromIdx, toIdx) => {
         if (toIdx < 0 || toIdx >= orderedArticles.length || fromIdx === toIdx) return;
         setOrderedArticles((prev) => arrayMove(prev, fromIdx, toIdx));
@@ -187,7 +188,6 @@ const EventDetailScreen = () => {
         }
     };
 
-    // --- Handlers CRUD de Franjas (Schedule) ---
     const handleSaveSchedule = async (formPayload) => {
         handlerApp.setLoader(true);
         try {
@@ -240,9 +240,9 @@ const EventDetailScreen = () => {
                 <div className="alert alert-warning shadow-sm d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
                     <div>
                         <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                        No se encontró ningún evento con el identificador <strong>#{id}</strong>.
+                        {t("eventScreen.detail.notFound")} <strong>#{id}</strong>.
                     </div>
-                    <ButtonSecondary label="Volver a Eventos" onClick={() => navigate("/event")} />
+                    <ButtonSecondary label={t("eventScreen.detail.backToEvents")} onClick={() => navigate("/event")} />
                 </div>
             </div>
         );
@@ -262,19 +262,21 @@ const EventDetailScreen = () => {
                         className="btn btn-outline-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                         style={{ width: "38px", height: "38px" }}
                         onClick={() => navigate("/event")}
-                        title="Volver al listado de eventos"
+                        title={t("eventScreen.detail.backTooltip")}
                     >
                         <i className="bi bi-arrow-left fs-5"></i>
                     </button>
                     <div>
                         <div className="d-flex align-items-center gap-2 flex-wrap">
                             <h3 className="fw-bold mb-0 text-dark">{eventData.event_name}</h3>
-                            <span className="badge bg-primary">Evento #{eventData.event_id}</span>
+                            <span className="badge bg-primary">
+                                {t("eventScreen.detail.eventBadge", { id: eventData.event_id })}
+                            </span>
                         </div>
                         <div className="small text-muted mt-1 d-flex flex-wrap gap-3">
                             <span>
                                 <i className="bi bi-calendar-event me-1 text-primary"></i>
-                                {formatEventDate(eventData.event_date)}
+                                {formatEventDate(eventData.event_date, currentLocale)}
                             </span>
                             {eventData.event_address && (
                                 <span>
@@ -288,12 +290,12 @@ const EventDetailScreen = () => {
 
                 <div className="d-flex align-items-center gap-2 flex-wrap">
                     <ButtonSecondary
-                        label="Volver a Eventos"
+                        label={t("eventScreen.detail.backToEvents")}
                         onClick={() => navigate("/event")}
                     />
                     {canCreate && (
                         <ButtonPrimary
-                            label="+ Agregar Franja / Tópico"
+                            label={t("eventScreen.detail.addSlot")}
                             onClick={() => {
                                 setEditingSchedule(null);
                                 setScheduleModalOpen(true);
@@ -306,29 +308,28 @@ const EventDetailScreen = () => {
             {eventData.event_description && (
                 <div className="alert alert-light border mb-4">
                     <strong className="small text-uppercase text-muted d-block mb-1">
-                        Descripción del Evento
+                        {t("eventScreen.detail.descriptionTitle")}
                     </strong>
                     <p className="mb-0 text-dark">{eventData.event_description}</p>
                 </div>
             )}
 
-            {/* Sección principal: Orden de Tópicos vs Detalle de Tópico y Artículos */}
+            {/* Sección principal */}
             <div className="row g-4">
-                {/* Columna Izquierda: Tópicos en el Evento (reordenables) */}
                 <div className="col-12 col-lg-5">
                     <Card
-                        title={`Tópicos del Evento (${orderedTopics.length})`}
+                        title={t("eventScreen.detail.eventTopicsTitle", { count: orderedTopics.length })}
                         outline
                         outlineColor="primary"
                     >
                         <p className="small text-muted mb-3">
-                            Selecciona un tópico para ver y ordenar sus artículos, o reordena los tópicos para ajustar la agenda del evento.
+                            {t("eventScreen.detail.eventTopicsHint")}
                         </p>
 
                         {orderedTopics.length === 0 ? (
                             <div className="text-center py-4 text-muted border rounded bg-light">
                                 <i className="bi bi-journal-x fs-2 d-block mb-2 opacity-50"></i>
-                                <p className="small mb-2">Aún no hay tópicos programados en este evento.</p>
+                                <p className="small mb-2">{t("eventScreen.detail.noTopics")}</p>
                                 {canCreate && (
                                     <button
                                         type="button"
@@ -338,7 +339,8 @@ const EventDetailScreen = () => {
                                             setScheduleModalOpen(true);
                                         }}
                                     >
-                                        <i className="bi bi-plus-circle me-1"></i>Programar primer tópico
+                                        <i className="bi bi-plus-circle me-1"></i>
+                                        {t("eventScreen.detail.scheduleFirstTopic")}
                                     </button>
                                 )}
                             </div>
@@ -354,7 +356,7 @@ const EventDetailScreen = () => {
                                                 draggable={canUpdate && orderedTopics.length > 1}
                                                 onDragStart={(e) => {
                                                     e.dataTransfer.effectAllowed = "move";
-                                                    e.dataTransfer.setData("text/plain", String(idx)); // requerido por Firefox
+                                                    e.dataTransfer.setData("text/plain", String(idx));
                                                     setDragTopicIdx(idx);
                                                 }}
                                                 onDragEnd={() => setDragTopicIdx(null)}
@@ -381,7 +383,7 @@ const EventDetailScreen = () => {
                                                             className={`bi bi-grip-vertical ${
                                                                 isSelected ? "text-white-50" : "text-muted"
                                                             }`}
-                                                            title="Arrastrar para reordenar"
+                                                            title={t("eventScreen.detail.dragToReorder")}
                                                         ></i>
                                                     )}
                                                     <span
@@ -404,8 +406,8 @@ const EventDetailScreen = () => {
                                                         >
                                                             <i className="bi bi-clock me-1"></i>
                                                             {topic.start_hour || "—"} ·{" "}
-                                                            {topic.slots?.length || 0} franja(s) ·{" "}
-                                                            {topic.articles?.length || 0} artículo(s)
+                                                            {topic.slots?.length || 0} {t("eventScreen.table.schedule").toLowerCase()} ·{" "}
+                                                            {topic.articles?.length || 0} {t("article").toLowerCase()}
                                                         </small>
                                                     </div>
                                                 </div>
@@ -423,7 +425,7 @@ const EventDetailScreen = () => {
                                                                     : "btn-outline-secondary"
                                                             }`}
                                                             disabled={idx === 0}
-                                                            title="Subir tópico"
+                                                            title={t("eventScreen.detail.moveTopicUp")}
                                                             onClick={() => moveTopic(idx, idx - 1)}
                                                         >
                                                             <i className="bi bi-arrow-up"></i>
@@ -436,7 +438,7 @@ const EventDetailScreen = () => {
                                                                     : "btn-outline-secondary"
                                                             }`}
                                                             disabled={idx === orderedTopics.length - 1}
-                                                            title="Bajar tópico"
+                                                            title={t("eventScreen.detail.moveTopicDown")}
                                                             onClick={() => moveTopic(idx, idx + 1)}
                                                         >
                                                             <i className="bi bi-arrow-down"></i>
@@ -451,7 +453,7 @@ const EventDetailScreen = () => {
                                 {canUpdate && topicsDirty && (
                                     <div className="d-flex justify-content-end gap-2">
                                         <ButtonSecondary
-                                            label="Descartar"
+                                            label={t("eventScreen.detail.discard")}
                                             className="btn-sm"
                                             onClick={() => {
                                                 setOrderedTopics(eventData.topics || []);
@@ -459,7 +461,7 @@ const EventDetailScreen = () => {
                                             }}
                                         />
                                         <ButtonPrimary
-                                            label="Guardar orden de tópicos"
+                                            label={t("eventScreen.detail.saveTopicsOrder")}
                                             className="btn-sm"
                                             onClick={handleSaveTopicsOrder}
                                         />
@@ -470,13 +472,13 @@ const EventDetailScreen = () => {
                     </Card>
                 </div>
 
-                {/* Columna Derecha: Detalle del Tópico Seleccionado y Orden de sus Artículos */}
+                {/* Columna Derecha */}
                 <div className="col-12 col-lg-7">
                     <Card
                         title={
                             activeTopic
-                                ? `Detalle de Tópico: ${activeTopic.topic_subject}`
-                                : "Detalle de Tópico y Artículos"
+                                ? t("eventScreen.detail.topicDetailTitle", { name: activeTopic.topic_subject })
+                                : t("eventScreen.detail.topicDetailEmptyTitle")
                         }
                         outline
                         outlineColor="info"
@@ -485,7 +487,7 @@ const EventDetailScreen = () => {
                             <div className="text-center py-5 text-muted">
                                 <i className="bi bi-hand-index-thumb fs-2 d-block mb-2 opacity-50"></i>
                                 <p className="mb-0">
-                                    Selecciona un tópico en el panel izquierdo para ver su detalle y ordenar sus artículos.
+                                    {t("eventScreen.detail.selectTopicPrompt")}
                                 </p>
                             </div>
                         ) : (
@@ -497,24 +499,24 @@ const EventDetailScreen = () => {
                                         </h5>
                                         <span className="badge bg-light text-dark border">
                                             <i className="bi bi-clock me-1 text-primary"></i>
-                                            Horario: {activeTopic.start_hour || "—"}
+                                            {t("eventScreen.detail.scheduleLabel")} {activeTopic.start_hour || "—"}
                                             {activeTopic.end_hour && activeTopic.end_hour !== activeTopic.start_hour
                                                 ? ` - ${activeTopic.end_hour}`
                                                 : ""}
                                         </span>
                                     </div>
                                     <p className="text-muted small mb-0">
-                                        {activeTopic.topic_description || "Sin descripción adicional para este tópico."}
+                                        {activeTopic.topic_description || t("eventScreen.detail.noTopicDescription")}
                                     </p>
                                 </div>
 
                                 <div className="d-flex justify-content-between align-items-center mb-2">
                                     <h6 className="fw-bold mb-0">
-                                        Artículos del Tópico ({orderedArticles.length})
+                                        {t("eventScreen.detail.topicArticlesTitle", { count: orderedArticles.length })}
                                     </h6>
                                     {canUpdate && orderedArticles.length > 1 && (
                                         <small className="text-muted">
-                                            Arrastra o usa las flechas para definir el orden de presentación
+                                            {t("eventScreen.detail.reorderArticlesHint")}
                                         </small>
                                     )}
                                 </div>
@@ -523,7 +525,7 @@ const EventDetailScreen = () => {
                                     <div className="text-center py-4 text-muted border rounded bg-light">
                                         <i className="bi bi-file-earmark-text fs-2 d-block mb-2 opacity-50"></i>
                                         <p className="small mb-0">
-                                            No hay artículos activos asociados a este tópico.
+                                            {t("eventScreen.detail.noArticles")}
                                         </p>
                                     </div>
                                 ) : (
@@ -535,7 +537,7 @@ const EventDetailScreen = () => {
                                                     draggable={canUpdate && orderedArticles.length > 1}
                                                     onDragStart={(e) => {
                                                         e.dataTransfer.effectAllowed = "move";
-                                                        e.dataTransfer.setData("text/plain", String(idx)); // requerido por Firefox
+                                                        e.dataTransfer.setData("text/plain", String(idx));
                                                         setDragArticleIdx(idx);
                                                     }}
                                                     onDragEnd={() => setDragArticleIdx(null)}
@@ -552,7 +554,7 @@ const EventDetailScreen = () => {
                                                         {canUpdate && (
                                                             <i
                                                                 className="bi bi-grip-vertical text-muted"
-                                                                title="Arrastrar para reordenar"
+                                                                title={t("eventScreen.detail.dragToReorder")}
                                                             ></i>
                                                         )}
                                                         <span className="badge bg-secondary rounded-pill">
@@ -566,7 +568,7 @@ const EventDetailScreen = () => {
                                                                 {art.article_subject}
                                                             </Link>
                                                             <small className="text-muted d-block text-truncate">
-                                                                {art.article_description || `Artículo #${art.article_id}`}
+                                                                {art.article_description || t("eventScreen.detail.articleFallback", { id: art.article_id })}
                                                             </small>
                                                         </div>
                                                     </div>
@@ -582,7 +584,7 @@ const EventDetailScreen = () => {
                                                                     type="button"
                                                                     className="btn btn-outline-secondary"
                                                                     disabled={idx === 0}
-                                                                    title="Subir artículo"
+                                                                    title={t("eventScreen.detail.moveArticleUp")}
                                                                     onClick={() => moveArticle(idx, idx - 1)}
                                                                 >
                                                                     <i className="bi bi-arrow-up"></i>
@@ -591,7 +593,7 @@ const EventDetailScreen = () => {
                                                                     type="button"
                                                                     className="btn btn-outline-secondary"
                                                                     disabled={idx === orderedArticles.length - 1}
-                                                                    title="Bajar artículo"
+                                                                    title={t("eventScreen.detail.moveArticleDown")}
                                                                     onClick={() => moveArticle(idx, idx + 1)}
                                                                 >
                                                                     <i className="bi bi-arrow-down"></i>
@@ -606,7 +608,7 @@ const EventDetailScreen = () => {
                                         {canUpdate && articlesDirty && (
                                             <div className="d-flex justify-content-end gap-2">
                                                 <ButtonSecondary
-                                                    label="Descartar"
+                                                    label={t("eventScreen.detail.discard")}
                                                     className="btn-sm"
                                                     onClick={() => {
                                                         setOrderedArticles(activeTopic.articles || []);
@@ -614,7 +616,7 @@ const EventDetailScreen = () => {
                                                     }}
                                                 />
                                                 <ButtonPrimary
-                                                    label="Guardar orden de artículos"
+                                                    label={t("eventScreen.detail.saveArticlesOrder")}
                                                     className="btn-sm"
                                                     onClick={handleSaveArticlesOrder}
                                                 />
@@ -628,28 +630,28 @@ const EventDetailScreen = () => {
                 </div>
             </div>
 
-            {/* Tabla inferior: Franjas horarias exactas del Schedule */}
+            {/* Tabla inferior */}
             <div className="mt-4">
                 <Card
-                    title={`Cronograma Detallado / Franjas Horarias (${schedules.length})`}
+                    title={t("eventScreen.detail.detailedScheduleTitle", { count: schedules.length })}
                     outline
                     outlineColor="secondary"
                 >
                     {schedules.length === 0 ? (
                         <p className="text-muted small mb-0">
-                            No hay franjas horarias registradas para este evento.
+                            {t("eventScreen.detail.noSlots")}
                         </p>
                     ) : (
                         <div className="table-responsive">
                             <table className="table table-hover align-middle mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th style={{ width: "110px" }}>Hora</th>
-                                        <th>Tópico</th>
-                                        <th>Descripción</th>
+                                        <th style={{ width: "110px" }}>{t("eventScreen.detail.tableHour")}</th>
+                                        <th>{t("eventScreen.detail.tableTopic")}</th>
+                                        <th>{t("eventScreen.detail.tableDescription")}</th>
                                         {(canUpdate || canDelete) && (
                                             <th className="text-center" style={{ width: "130px" }}>
-                                                Acciones
+                                                {t("eventScreen.detail.tableActions")}
                                             </th>
                                         )}
                                     </tr>
@@ -663,7 +665,7 @@ const EventDetailScreen = () => {
                                                 </span>
                                             </td>
                                             <td className="fw-semibold">
-                                                {slot.topic_subject || "Sin tópico"}
+                                                {slot.topic_subject || t("eventScreen.detail.noTopic")}
                                             </td>
                                             <td className="text-muted small">
                                                 {slot.topic_description || "—"}
@@ -675,7 +677,7 @@ const EventDetailScreen = () => {
                                                             <button
                                                                 type="button"
                                                                 className="btn-table-action btn-table-edit"
-                                                                title="Editar franja"
+                                                                title={t("eventScreen.detail.editSlot")}
                                                                 onClick={() => {
                                                                     setEditingSchedule(slot);
                                                                     setScheduleModalOpen(true);
@@ -688,7 +690,7 @@ const EventDetailScreen = () => {
                                                             <button
                                                                 type="button"
                                                                 className="btn-table-action btn-table-delete"
-                                                                title="Eliminar franja"
+                                                                title={t("eventScreen.detail.deleteSlot")}
                                                                 onClick={() => setDeletingSchedule(slot)}
                                                             >
                                                                 <i className="bi bi-trash"></i>
@@ -722,18 +724,18 @@ const EventDetailScreen = () => {
             <Modal
                 show={Boolean(deletingSchedule)}
                 onClose={() => setDeletingSchedule(null)}
-                title="Confirmar Eliminación de Franja"
+                title={t("eventScreen.detail.deleteSlotModal.title")}
                 size="md"
                 footer={
                     <>
-                        <ButtonSecondary label="Cancelar" onClick={() => setDeletingSchedule(null)} />
+                        <ButtonSecondary label={t("eventScreen.detail.deleteSlotModal.cancel")} onClick={() => setDeletingSchedule(null)} />
                         <button
                             type="button"
                             className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
                             onClick={handleConfirmDeleteSchedule}
                         >
                             <i className="bi bi-trash-fill"></i>
-                            <span>Sí, eliminar</span>
+                            <span>{t("eventScreen.detail.deleteSlotModal.confirm")}</span>
                         </button>
                     </>
                 }
@@ -744,9 +746,9 @@ const EventDetailScreen = () => {
                             <i className="bi bi-exclamation-triangle-fill" style={{ fontSize: "2.5rem" }}></i>
                         </div>
                         <p className="text-muted mb-0">
-                            ¿Eliminar la franja de las{" "}
+                            {t("eventScreen.detail.deleteSlotModal.questionPrefix")}{" "}
                             <strong>{deletingSchedule.schedule_hour_short}</strong> (
-                            <strong>{deletingSchedule.topic_subject || "Sin tópico"}</strong>)?
+                            <strong>{deletingSchedule.topic_subject || t("eventScreen.detail.noTopic")}</strong>)?
                         </p>
                     </div>
                 )}

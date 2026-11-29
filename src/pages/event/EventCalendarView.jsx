@@ -1,11 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-const MONTHS = [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
-];
+import { useTranslation } from "react-i18next";
 
 const toDateKey = (dateObj) => {
     const y = dateObj.getFullYear();
@@ -15,7 +10,12 @@ const toDateKey = (dateObj) => {
 };
 
 const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
+
+    const currentLocale = (i18n.language || "es").startsWith("en") ? "en-US" : "es-CO";
+    const weekdays = t("eventScreen.calendar.weekdays", { returnObjects: true }) || [];
+    const months = t("eventScreen.calendar.months", { returnObjects: true }) || [];
 
     const initialDate = useMemo(() => {
         if (events.length > 0 && events[0].event_date) {
@@ -47,7 +47,6 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
         const year = currentMonth.getFullYear();
         const month = currentMonth.getMonth();
         const firstDayOfMonth = new Date(year, month, 1);
-        // Lunes = 0 ... Domingo = 6
         const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
         const startDate = new Date(year, month, 1 - startOffset);
 
@@ -93,18 +92,18 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                         type="button"
                         className="btn btn-outline-secondary btn-sm"
                         onClick={handlePrevMonth}
-                        title="Mes anterior"
+                        title={t("eventScreen.calendar.prevMonth")}
                     >
                         <i className="bi bi-chevron-left"></i>
                     </button>
                     <h5 className="mb-0 fw-bold text-capitalize px-2">
-                        {MONTHS[currentMonth.getMonth()]} {currentMonth.getFullYear()}
+                        {months[currentMonth.getMonth()]} {currentMonth.getFullYear()}
                     </h5>
                     <button
                         type="button"
                         className="btn btn-outline-secondary btn-sm"
                         onClick={handleNextMonth}
-                        title="Mes siguiente"
+                        title={t("eventScreen.calendar.nextMonth")}
                     >
                         <i className="bi bi-chevron-right"></i>
                     </button>
@@ -113,16 +112,16 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                         className="btn btn-light border btn-sm ms-1"
                         onClick={handleToday}
                     >
-                        Hoy
+                        {t("eventScreen.calendar.today")}
                     </button>
                 </div>
 
                 <div className="small text-muted d-flex align-items-center gap-3">
                     <span>
-                        <span className="badge bg-primary me-1">&nbsp;</span> Evento programado
+                        <span className="badge bg-primary me-1">&nbsp;</span> {t("eventScreen.calendar.scheduledEvent")}
                     </span>
                     <span>
-                        <span className="badge bg-light border text-muted me-1">&nbsp;</span> Fin de semana
+                        <span className="badge bg-light border text-muted me-1">&nbsp;</span> {t("eventScreen.calendar.weekend")}
                     </span>
                 </div>
             </div>
@@ -132,7 +131,7 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                     <table className="table table-bordered mb-0" style={{ tableLayout: "fixed", minWidth: "760px" }}>
                         <thead className="table-light">
                             <tr>
-                                {WEEKDAYS.map((day) => (
+                                {weekdays.map((day) => (
                                     <th key={day} className="text-center py-2 small fw-semibold text-secondary">
                                         {day}
                                     </th>
@@ -178,7 +177,7 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                                                 <div className="d-flex flex-column gap-1">
                                                     {cell.dayEvents.slice(0, 2).map((ev) => {
                                                         const timeLabel = ev.event_date
-                                                            ? new Date(ev.event_date).toLocaleTimeString("es-CO", {
+                                                            ? new Date(ev.event_date).toLocaleTimeString(currentLocale, {
                                                                   hour: "2-digit",
                                                                   minute: "2-digit",
                                                               })
@@ -200,7 +199,7 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                                                     })}
                                                     {cell.dayEvents.length > 2 && (
                                                         <small className="text-primary fw-semibold ps-1">
-                                                            +{cell.dayEvents.length - 2} más...
+                                                            {t("eventScreen.calendar.moreCount", { count: cell.dayEvents.length - 2 })}
                                                         </small>
                                                     )}
                                                 </div>
@@ -219,17 +218,17 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                     <div className="d-flex justify-content-between align-items-center mb-2">
                         <strong className="small text-dark">
                             <i className="bi bi-calendar-check me-1 text-primary"></i>
-                            Eventos del {selectedDayKey}
+                            {t("eventScreen.calendar.eventsOnDate", { date: selectedDayKey })}
                         </strong>
                         <button
                             type="button"
                             className="btn-close btn-sm"
-                            aria-label="Cerrar"
+                            aria-label="Close"
                             onClick={() => setSelectedDayKey(null)}
                         />
                     </div>
                     {selectedEvents.length === 0 ? (
-                        <p className="text-muted small mb-0">No hay eventos programados para esta fecha.</p>
+                        <p className="text-muted small mb-0">{t("eventScreen.calendar.noEventsOnDate")}</p>
                     ) : (
                         <div className="list-group">
                             {selectedEvents.map((ev) => (
@@ -240,8 +239,8 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                                     <div>
                                         <div className="fw-semibold text-primary">{ev.event_name}</div>
                                         <small className="text-muted">
-                                            {ev.event_address || "Sin ubicación definida"} ·{" "}
-                                            {ev.schedule_count ?? 0} franja(s) en agenda
+                                            {ev.event_address || t("eventScreen.calendar.noLocation")} ·{" "}
+                                            {t("eventScreen.calendar.slotsInSchedule", { count: ev.schedule_count ?? 0 })}
                                         </small>
                                     </div>
                                     <div className="d-flex gap-2">
@@ -251,7 +250,7 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                                                 className="btn btn-outline-secondary btn-sm"
                                                 onClick={() => onEditEvent?.(ev)}
                                             >
-                                                <i className="bi bi-pencil me-1"></i>Editar
+                                                <i className="bi bi-pencil me-1"></i>{t("eventScreen.calendar.edit")}
                                             </button>
                                         )}
                                         <button
@@ -259,7 +258,7 @@ const EventCalendarView = ({ events = [], canEdit = false, onEditEvent }) => {
                                             className="btn btn-primary btn-sm"
                                             onClick={() => navigate(`/event/${ev.event_id}`)}
                                         >
-                                            <i className="bi bi-list-task me-1"></i>Ver Agenda / Tópicos
+                                            <i className="bi bi-list-task me-1"></i>{t("eventScreen.calendar.viewSchedule")}
                                         </button>
                                     </div>
                                 </div>

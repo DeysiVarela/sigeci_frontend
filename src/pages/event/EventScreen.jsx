@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import DataTable from "react-data-table-component";
 import HandlerApp from "../../utils/HandlerApp";
 import { useFetch } from "../../hooks/useFetch";
@@ -9,11 +10,11 @@ import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import EventCalendarView from "./EventCalendarView";
 import EventFormModal from "./EventFormModal";
 
-const formatEventDate = (isoString) => {
+const formatEventDate = (isoString, locale = "es-CO") => {
     if (!isoString) return "—";
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleString("es-CO", {
+    return d.toLocaleString(locale, {
         weekday: "short",
         year: "numeric",
         month: "short",
@@ -24,10 +25,13 @@ const formatEventDate = (isoString) => {
 };
 
 const EventScreen = () => {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const api = useFetch();
     const handlerApp = HandlerApp();
     const { app } = useContext(AppContext);
+
+    const currentLocale = (i18n.language || "es").startsWith("en") ? "en-US" : "es-CO";
 
     const [events, setEvents] = useState([]);
     const [viewMode, setViewMode] = useState("table"); // "table" | "calendar"
@@ -131,7 +135,7 @@ const EventScreen = () => {
 
     const columns = [
         {
-            name: "ID",
+            name: t("eventScreen.table.id"),
             selector: (row) => row.event_id,
             sortable: true,
             center: true,
@@ -139,7 +143,7 @@ const EventScreen = () => {
             cell: (row) => `#${row.event_id}`,
         },
         {
-            name: "Evento",
+            name: t("eventScreen.table.event"),
             selector: (row) => row.event_name,
             sortable: true,
             grow: 2.5,
@@ -153,13 +157,13 @@ const EventScreen = () => {
                         {row.event_name}
                     </Link>
                     <small className="text-muted d-block text-truncate" title={row.event_description || ""}>
-                        {row.event_description || "Sin descripción"}
+                        {row.event_description || t("eventScreen.noDescription")}
                     </small>
                 </div>
             ),
         },
         {
-            name: "Ubicación",
+            name: t("eventScreen.table.location"),
             selector: (row) => row.event_address || "",
             sortable: true,
             grow: 1.5,
@@ -171,31 +175,31 @@ const EventScreen = () => {
             ),
         },
         {
-            name: "Fecha y Hora",
+            name: t("eventScreen.table.dateTime"),
             selector: (row) => row.event_date || "",
             sortable: true,
             grow: 1.5,
             cell: (row) => (
                 <span className="small text-nowrap">
                     <i className="bi bi-clock text-primary me-1"></i>
-                    {formatEventDate(row.event_date)}
+                    {formatEventDate(row.event_date, currentLocale)}
                 </span>
             ),
         },
         {
-            name: "Agenda",
+            name: t("eventScreen.table.schedule"),
             selector: (row) => row.schedule_count ?? 0,
             sortable: true,
             center: true,
             grow: 0.9,
             cell: (row) => (
                 <span className="badge bg-light text-dark border">
-                    {row.schedule_count ?? 0} franjas
+                    {t("eventScreen.slotsCount", { count: row.schedule_count ?? 0 })}
                 </span>
             ),
         },
         {
-            name: "Acciones",
+            name: t("eventScreen.table.actions"),
             ignoreRowClick: true,
             center: true,
             grow: 1.4,
@@ -205,8 +209,8 @@ const EventScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-view"
-                            title="Ver detalle y agenda"
-                            aria-label="Ver detalle y agenda"
+                            title={t("eventScreen.actions.view")}
+                            aria-label={t("eventScreen.actions.view")}
                             onClick={() => navigate(`/event/${row.event_id}`)}
                         >
                             <i className="bi bi-eye"></i>
@@ -216,8 +220,8 @@ const EventScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-edit"
-                            title="Editar evento"
-                            aria-label="Editar evento"
+                            title={t("eventScreen.actions.edit")}
+                            aria-label={t("eventScreen.actions.edit")}
                             onClick={() => handleOpenEdit(row)}
                         >
                             <i className="bi bi-pencil"></i>
@@ -227,8 +231,8 @@ const EventScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-delete"
-                            title="Eliminar evento"
-                            aria-label="Eliminar evento"
+                            title={t("eventScreen.actions.delete")}
+                            aria-label={t("eventScreen.actions.delete")}
                             onClick={() => setDeletingEvent(row)}
                         >
                             <i className="bi bi-trash"></i>
@@ -246,15 +250,15 @@ const EventScreen = () => {
                 <div>
                     <h2 className="fw-bold mb-1 d-flex align-items-center gap-2">
                         <i className="bi bi-calendar-event-fill text-primary"></i>
-                        Gestión de Eventos
+                        {t("eventScreen.title")}
                     </h2>
                     <p className="text-secondary mb-0">
-                        Consulta el cronograma académico en vista de tabla o calendario y gestiona sus tópicos.
+                        {t("eventScreen.description")}
                     </p>
                 </div>
 
                 <div className="d-flex flex-wrap align-items-center gap-2">
-                    <div className="btn-group shadow-sm" role="group" aria-label="Cambiar vista">
+                    <div className="btn-group shadow-sm" role="group" aria-label="View mode">
                         <button
                             type="button"
                             className={`btn btn-sm d-flex align-items-center gap-1 ${
@@ -263,7 +267,7 @@ const EventScreen = () => {
                             onClick={() => setViewMode("table")}
                         >
                             <i className="bi bi-table"></i>
-                            <span>Tabla</span>
+                            <span>{t("eventScreen.tableView")}</span>
                         </button>
                         <button
                             type="button"
@@ -273,7 +277,7 @@ const EventScreen = () => {
                             onClick={() => setViewMode("calendar")}
                         >
                             <i className="bi bi-calendar3"></i>
-                            <span>Calendario</span>
+                            <span>{t("eventScreen.calendarView")}</span>
                         </button>
                     </div>
 
@@ -284,7 +288,7 @@ const EventScreen = () => {
                             onClick={handleOpenCreate}
                         >
                             <i className="bi bi-plus-circle"></i>
-                            <span>Nuevo Evento</span>
+                            <span>{t("eventScreen.newEvent")}</span>
                         </button>
                     )}
                 </div>
@@ -300,7 +304,7 @@ const EventScreen = () => {
                         <input
                             type="text"
                             className="form-control"
-                            placeholder="Buscar por nombre, lugar o descripción..."
+                            placeholder={t("eventScreen.searchPlaceholder")}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -331,7 +335,7 @@ const EventScreen = () => {
                         noDataComponent={
                             <div className="py-5 text-center text-muted">
                                 <i className="bi bi-calendar-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                                <p className="mb-0">No hay eventos registrados para mostrar.</p>
+                                <p className="mb-0">{t("eventScreen.noEvents")}</p>
                             </div>
                         }
                     />
@@ -359,18 +363,18 @@ const EventScreen = () => {
             <Modal
                 show={Boolean(deletingEvent)}
                 onClose={() => setDeletingEvent(null)}
-                title="Confirmar Eliminación de Evento"
+                title={t("eventScreen.deleteModal.title")}
                 size="md"
                 footer={
                     <>
-                        <ButtonSecondary label="Cancelar" onClick={() => setDeletingEvent(null)} />
+                        <ButtonSecondary label={t("eventScreen.deleteModal.cancel")} onClick={() => setDeletingEvent(null)} />
                         <button
                             type="button"
                             className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
                             onClick={handleConfirmDelete}
                         >
                             <i className="bi bi-trash-fill"></i>
-                            <span>Sí, eliminar</span>
+                            <span>{t("eventScreen.deleteModal.confirm")}</span>
                         </button>
                     </>
                 }
@@ -380,9 +384,11 @@ const EventScreen = () => {
                         <div className="text-danger mb-3">
                             <i className="bi bi-exclamation-triangle-fill" style={{ fontSize: "3rem" }}></i>
                         </div>
-                        <h5 className="fw-bold text-dark">¿Eliminar este evento?</h5>
+                        <h5 className="fw-bold text-dark">{t("eventScreen.deleteModal.question")}</h5>
                         <p className="text-muted px-3 mb-0">
-                            Se eliminará <strong>{deletingEvent.event_name}</strong> junto con todas sus franjas de programación.
+                            {t("eventScreen.deleteModal.warningPrefix")}{" "}
+                            <strong>{deletingEvent.event_name}</strong>{" "}
+                            {t("eventScreen.deleteModal.warningSuffix")}
                         </p>
                     </div>
                 )}
