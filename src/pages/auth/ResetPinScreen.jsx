@@ -92,7 +92,7 @@ const ResetPinScreen = () => {
                 <div className="login-logo mb-3 text-center">
                     <Link to="/login">
                         <img
-                            src="/img/logo-sigeci-login.png"
+                            src="/logo-sigeci-login.png"
                             alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
                             className="img-fluid"
                             style={{ maxHeight: "88px", objectFit: "contain" }}

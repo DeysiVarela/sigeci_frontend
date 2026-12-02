@@ -17,7 +17,7 @@ const Nav = ({ onCloseSidebar }) => {
       <div className="sidebar-brand d-flex align-items-center justify-content-between px-3">
         <Link to="/home" className="brand-link d-flex align-items-center" onClick={onCloseSidebar}>
           <img
-            src="/img/logo-sigeci-sidebar.png"
+            src="/logo-sigeci-sidebar.png"
             alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
             style={{ maxHeight: "38px", width: "auto", objectFit: "contain" }}
           />
