@@ -1,7 +1,6 @@
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 import InputPin from "../../components/inputs/InputPin";
@@ -9,7 +8,6 @@ import InputPassword from "../../components/inputs/InputPassword";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonLink from "../../components/buttons/ButtonLink";
 
-// Espera entre envíos del PIN (debe coincidir con PASSWORD_RESET_RESEND_SECONDS del backend)
 const RESEND_SECONDS = 60;
 
 const getSecondsLeft = () => {
@@ -18,7 +16,6 @@ const getSecondsLeft = () => {
     return Math.max(0, RESEND_SECONDS - Math.floor((Date.now() - sentAt) / 1000));
 };
 
-// Guarda cuánto falta para poder reenviar (por defecto, la espera completa)
 const markSent = (secondsLeft = RESEND_SECONDS) => {
     sessionStorage.setItem("recovery_sent_at", String(Date.now() - (RESEND_SECONDS - secondsLeft) * 1000));
 };
@@ -30,7 +27,6 @@ const ResetPinScreen = () => {
 
     const { control, handleSubmit, formState: { errors } } = useForm();
 
-    // Si el usuario llega aquí sin haber pedido el PIN, redirigir a la solicitud
     useEffect(() => {
         const email = sessionStorage.getItem("recovery_email");
         if (!email) {
@@ -42,7 +38,6 @@ const ResetPinScreen = () => {
     const [info, setInfo] = useState("");
     const [secondsLeft, setSecondsLeft] = useState(getSecondsLeft);
 
-    // Cuenta regresiva para habilitar "Reenviar PIN"
     useEffect(() => {
         if (secondsLeft <= 0) return undefined;
         const timer = setTimeout(() => setSecondsLeft(getSecondsLeft()), 1000);
@@ -62,7 +57,6 @@ const ResetPinScreen = () => {
         } catch (requestError) {
             setError(requestError.message || "No fue posible reenviar el PIN.");
             if (requestError.status === 429) {
-                // El backend indica cuántos segundos faltan: "Espera N segundos..."
                 const match = /(\d+)/.exec(requestError.message);
                 if (match) {
                     markSent(Number(match[1]));
@@ -95,9 +89,16 @@ const ResetPinScreen = () => {
     return (
         <div className="login-page bg-body-secondary">
             <main className="login-box">
-                <h1 className="login-logo">
-                    {import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
-                </h1>
+                <div className="login-logo mb-3 text-center">
+                    <Link to="/login">
+                        <img
+                            src="/img/logo-sigeci-login.png"
+                            alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
+                            className="img-fluid"
+                            style={{ maxHeight: "88px", objectFit: "contain" }}
+                        />
+                    </Link>
+                </div>
                 <div className="card">
                     <div className="card-body login-card-body">
                         <p className="login-box-msg">Ingresa el PIN</p>

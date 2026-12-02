@@ -15,8 +15,12 @@ const Nav = ({ onCloseSidebar }) => {
     <aside className="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
       {/* Sidebar Brand */}
       <div className="sidebar-brand d-flex align-items-center justify-content-between px-3">
-        <Link to="/home" className="brand-link" onClick={onCloseSidebar}>
-          <span className="brand-text fw-light">{import.meta.env.VITE_PROJECT_NAME}</span>
+        <Link to="/home" className="brand-link d-flex align-items-center" onClick={onCloseSidebar}>
+          <img
+            src="/img/logo-sigeci-sidebar.png"
+            alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
+            style={{ maxHeight: "38px", width: "auto", objectFit: "contain" }}
+          />
         </Link>
         <button
           type="button"

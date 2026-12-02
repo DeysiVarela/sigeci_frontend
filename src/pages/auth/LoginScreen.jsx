@@ -29,7 +29,6 @@ const LoginScreen = () => {
     
     const submitData = async (data) => {
         if (!captchaSiteKey) {
-            // setSubmitError("El CAPTCHA no está configurado. Comunícate con soporte.");
             console.error("El CAPTCHA no está configurado. Comunícate con soporte.");
             return;
         }
@@ -57,7 +56,6 @@ const LoginScreen = () => {
                 let profiles = data.user.profiles;
                 
                 let profile = null;
-                // mostrar modal para seleccionar perfil.
                 if(profiles.length > 1){
                     handlerApp.setLoader(false);
                     res = await Swal.fire({
@@ -111,9 +109,14 @@ const LoginScreen = () => {
     return (
         <div className="login-page bg-body-secondary">
             <main className="login-box">
-                <h1 className="login-logo">
-                    {import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
-                </h1>
+                <div className="login-logo mb-3 text-center">
+                    <img
+                        src="/img/logo-sigeci-login.png"
+                        alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
+                        className="img-fluid"
+                        style={{ maxHeight: "88px", objectFit: "contain" }}
+                    />
+                </div>
                 <div className="card">
                     <div className="card-body login-card-body">
                         <p className="login-box-msg">Inicia sesión para comenzar</p>
@@ -197,7 +200,7 @@ const LoginScreen = () => {
                         </div>
 
                         <p className="mb-1">
-                            <a href="/forgot-password">¿Olvidaste tu contraseña?</a>
+                            <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
                         </p>
                         <p className="mb-0">
                             ¿No tienes cuenta? <Link to="/register">Regístrate</Link>

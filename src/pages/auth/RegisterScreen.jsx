@@ -28,7 +28,6 @@ const nameRules = {
 };
 
 const passwordRules = {
-    // Primero los espacios, para dar un mensaje claro; luego la regla de contraseña segura
     pattern: { value: /^\S*$/, message: "La contraseña no puede contener espacios" },
     validate: (value) =>
         STRONG_PASSWORD.test(value) ||
@@ -103,9 +102,16 @@ const RegisterScreen = () => {
     return (
         <div className="login-page bg-body-secondary">
             <main className="login-box">
-                <h1 className="login-logo">
-                    {import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
-                </h1>
+                <div className="login-logo mb-3 text-center">
+                    <Link to="/login">
+                        <img
+                            src="/img/logo-sigeci-login.png"
+                            alt={import.meta.env.VITE_PROJECT_NAME || "SIGECI"}
+                            className="img-fluid"
+                            style={{ maxHeight: "88px", objectFit: "contain" }}
+                        />
+                    </Link>
+                </div>
                 <div className="card">
                     <div className="card-body login-card-body">
                         <p className="login-box-msg">Crear cuenta de autor</p>
@@ -146,7 +152,6 @@ const RegisterScreen = () => {
                                 required={true}
                                 rules={passwordRules}
                                 onChange={() => {
-                                    
                                     if (getValues("confirmPassword")) void trigger("confirmPassword");
                                 }}
                             />
@@ -160,7 +165,6 @@ const RegisterScreen = () => {
                                 errors={errors.confirmPassword}
                                 required={true}
                                 rules={{
-                                    // En la confirmación solo importa que coincida (las reglas ya se validan arriba)
                                     minLength: { value: 0, message: "" },
                                     pattern: { value: /[\s\S]*/, message: "" },
                                     validate: (value) =>
