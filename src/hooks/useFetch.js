@@ -173,39 +173,47 @@ export const useFetch = () => {
 
     const post = async (url, body = {}, params = null, captchaToken = null) => {
         url = buildUrl(url, params);
-        const payload = captchaToken ? { ...body, captchaToken } : body;
+
+        const config = captchaToken
+            ? { headers: { "X-Captcha-Token": captchaToken } }
+            : {};
+
         return new Promise((resolve, reject) => {
-            instance.post(url, payload)
-            .then(async response => {
-                if (response.data?.action === "closeSession") {
-                    await logout();
-                }
-                resolve(response.data);
-            }).catch(error => {
-                if (error.response?.status === 403) {
-                    notPermissions();
-                }
-                reject(error.response?.data || error);
-            });
+            instance.post(url, body, config)
+                .then(async response => {
+                    if (response.data?.action === "closeSession") {
+                        await logout();
+                    }
+                    resolve(response.data);
+                }).catch(error => {
+                    if (error.response?.status === 403) {
+                        notPermissions();
+                    }
+                    reject(error.response?.data || error);
+                });
         });
     };
 
     const put = async (url, body = {}, params = null, captchaToken = null) => {
         url = buildUrl(url, params);
-        const payload = captchaToken ? { ...body, captchaToken } : body;
+
+        const config = captchaToken
+            ? { headers: { "X-Captcha-Token": captchaToken } }
+            : {};
+
         return new Promise((resolve, reject) => {
-            instance.put(url, payload)
-            .then(async response => {
-                if (response.data?.action === "closeSession") {
-                    await logout();
-                }
-                resolve(response.data);
-            }).catch(error => {
-                if (error.response?.status === 403) {
-                    notPermissions();
-                }
-                reject(error.response?.data || error);
-            });
+            instance.put(url, body, config)
+                .then(async response => {
+                    if (response.data?.action === "closeSession") {
+                        await logout();
+                    }
+                    resolve(response.data);
+                }).catch(error => {
+                    if (error.response?.status === 403) {
+                        notPermissions();
+                    }
+                    reject(error.response?.data || error);
+                });
         });
     };
 
@@ -229,39 +237,50 @@ export const useFetch = () => {
     
     const patch = async (url, body = {}, params = null, captchaToken = null) => {
         url = buildUrl(url, params);
-        const payload = captchaToken ? { ...body, captchaToken } : body;
+
+        const config = captchaToken
+            ? { headers: { "X-Captcha-Token": captchaToken } }
+            : {};
+
         return new Promise((resolve, reject) => {
-            instance.patch(url, payload)
-            .then(async response => {
-                if (response.data?.action === "closeSession") {
-                    await logout();
-                }
-                resolve(response.data);
-            }).catch(error => {
-                if (error.response?.status === 403) {
-                    notPermissions();
-                }
-                reject(error.response?.data || error);
-            });
+            instance.patch(url, body, config)
+                .then(async response => {
+                    if (response.data?.action === "closeSession") {
+                        await logout();
+                    }
+                    resolve(response.data);
+                }).catch(error => {
+                    if (error.response?.status === 403) {
+                        notPermissions();
+                    }
+                    reject(error.response?.data || error);
+                });
         });
     };
 
     const deleteMethod = async (url, body = {}, params = null, captchaToken = null) => {
         url = buildUrl(url, params);
-        const payload = captchaToken ? { ...body, captchaToken } : body;
+
+        const config = captchaToken
+            ? {
+                data: body,
+                headers: { "X-Captcha-Token": captchaToken }
+            }
+            : { data: body };
+
         return new Promise((resolve, reject) => {
-            instance.delete(url, { data: payload })
-            .then(async response => {
-                if (response.data?.action === "closeSession") {
-                    await logout();
-                }
-                resolve(response.data);
-            }).catch(error => {
-                if (error.response?.status === 403) {
-                    notPermissions();
-                }
-                reject(error.response?.data || error);
-            });
+            instance.delete(url, config)
+                .then(async response => {
+                    if (response.data?.action === "closeSession") {
+                        await logout();
+                    }
+                    resolve(response.data);
+                }).catch(error => {
+                    if (error.response?.status === 403) {
+                        notPermissions();
+                    }
+                    reject(error.response?.data || error);
+                });
         });
     };
 
