@@ -139,8 +139,19 @@ const RegisterScreen = () => {
                                 name="email"
                                 errors={errors.email}
                                 rules={{
-                                    validate: (value) =>
-                                        (value || "").trim().length <= EMAIL_MAX || `Máximo ${EMAIL_MAX} caracteres`,
+                                    validate: (value) => {
+                                        const email = (value || "").trim();
+
+                                        if (email.length > EMAIL_MAX) {
+                                            return `Máximo ${EMAIL_MAX} caracteres`;
+                                        }
+
+                                        if (/\s/.test(email)) {
+                                            return "El correo electrónico no puede contener espacios";
+                                        }
+
+                                        return true;
+                                    },
                                 }}
                                 required={true}
                             />
