@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import DataTable from "react-data-table-component";
 import Badge from "../../components/badges/Badge";
@@ -15,16 +15,45 @@ const UserScreen = () => {
     const { app } = useContext(AppContext);
 
     const [users, setUsers] = useState([]);
+    const [profiles, setProfiles] = useState([]);
+    const [profileFilter, setProfileFilter] = useState("");
+    const [activeFilter, setActiveFilter] = useState("");
     const [selectedUser, setSelectedUser] = useState(null);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
-    const currentUserId = Number(localStorage.getItem("id") || 0);
+    const currentUserId = Number(localStorage.getItem("id"));
 
-    const getUsers = () => {
-        handlerApp.setLoader(true);
-        api.get("users/")
+    useEffect(() => {
+        let isMounted = true;
+        api.get("profiles/")
             .then((res) => {
-                if (res.success) {
+                if (isMounted && res.success && Array.isArray(res.data)) {
+                    setProfiles(res.data);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setProfiles([]);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const getUsers = useCallback(() => {
+        const params = {};
+        if (profileFilter !== "") {
+            params.profile = profileFilter;
+        }
+        if (activeFilter !== "") {
+            params.active = activeFilter;
+        }
+
+        handlerApp.setLoader(true);
+        api.get("users/", params)
+            .then((res) => {
+                if (res.success && Array.isArray(res.data)) {
                     setUsers(res.data);
                 } else {
                     setUsers([]);
@@ -38,11 +67,17 @@ const UserScreen = () => {
             .finally(() => {
                 handlerApp.setLoader(false);
             });
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profileFilter, activeFilter]);
 
     useEffect(() => {
         getUsers();
-    }, []);
+    }, [getUsers]);
+
+    const handleClearFilters = () => {
+        setProfileFilter("");
+        setActiveFilter("");
+    };
 
     const handleConfirmDelete = async () => {
         if (!selectedUser) return;
@@ -177,6 +212,8 @@ const UserScreen = () => {
         },
     ];
 
+    const hasActiveFilters = profileFilter !== "" || activeFilter !== "";
+
     return (
         <div className="container-fluid p-4">
             <div className="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom gap-3">
@@ -203,7 +240,68 @@ const UserScreen = () => {
                 )}
             </div>
 
-            <div className="border rounded">
+            {/* Barra de 2 filtros combinables (Perfil + Estado) */}
+            <div className="card shadow-sm mb-3">
+                <div className="card-body py-3">
+                    <div className="row g-3 align-items-end">
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="filter-profile" className="form-label fw-semibold small mb-1">
+                                Filtrar por Perfil
+                            </label>
+                            <select
+                                id="filter-profile"
+                                className="form-select"
+                                value={profileFilter}
+                                onChange={(e) => setProfileFilter(e.target.value)}
+                            >
+                                <option value="">Todos los perfiles</option>
+                                {profiles.map((p) => (
+                                    <option key={p.profile_id} value={String(p.profile_id)}>
+                                        {p.profile_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="filter-active" className="form-label fw-semibold small mb-1">
+                                Filtrar por Estado
+                            </label>
+                            <select
+                                id="filter-active"
+                                className="form-select"
+                                value={activeFilter}
+                                onChange={(e) => setActiveFilter(e.target.value)}
+                            >
+                                <option value="">Todos los estados</option>
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-6 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            {hasActiveFilters ? (
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary d-flex align-items-center gap-1"
+                                    onClick={handleClearFilters}
+                                >
+                                    <i className="bi bi-x-circle"></i>
+                                    <span>Limpiar filtros</span>
+                                </button>
+                            ) : (
+                                <span />
+                            )}
+
+                            <span className="text-muted small ms-auto">
+                                {users.length} usuario(s) encontrado(s)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="border rounded bg-white">
                 <DataTable
                     columns={columns}
                     data={users}
@@ -215,7 +313,11 @@ const UserScreen = () => {
                     noDataComponent={
                         <div className="py-5 text-center text-muted">
                             <i className="bi bi-people fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            <p className="mb-0">No hay usuarios registrados.</p>
+                            <p className="mb-0">
+                                {hasActiveFilters
+                                    ? "No se encontraron usuarios con los filtros seleccionados."
+                                    : "No hay usuarios registrados."}
+                            </p>
                         </div>
                     }
                 />
