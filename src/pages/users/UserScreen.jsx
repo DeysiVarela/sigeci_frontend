@@ -1,5 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import DataTable from "react-data-table-component";
 import Badge from "../../components/badges/Badge";
 import Modal from "../../components/modals/Modal";
@@ -9,22 +10,53 @@ import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 
 const UserScreen = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const api = useFetch();
     const handlerApp = HandlerApp();
     const { app } = useContext(AppContext);
 
     const [users, setUsers] = useState([]);
+    const [profiles, setProfiles] = useState([]);
+    const [nameFilter, setNameFilter] = useState("");
+    const [profileFilter, setProfileFilter] = useState("");
+    const [activeFilter, setActiveFilter] = useState("");
     const [selectedUser, setSelectedUser] = useState(null);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
-    const currentUserId = Number(localStorage.getItem("id") || 0);
+    const currentUserId = Number(localStorage.getItem("id"));
 
-    const getUsers = () => {
-        handlerApp.setLoader(true);
-        api.get("users/")
+    useEffect(() => {
+        let isMounted = true;
+        api.get("profiles/")
             .then((res) => {
-                if (res.success) {
+                if (isMounted && res.success && Array.isArray(res.data)) {
+                    setProfiles(res.data);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setProfiles([]);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const getUsers = useCallback(() => {
+        const params = {};
+        if (profileFilter !== "") {
+            params.profile = profileFilter;
+        }
+        if (activeFilter !== "") {
+            params.active = activeFilter;
+        }
+
+        handlerApp.setLoader(true);
+        api.get("users/", params)
+            .then((res) => {
+                if (res.success && Array.isArray(res.data)) {
                     setUsers(res.data);
                 } else {
                     setUsers([]);
@@ -38,11 +70,27 @@ const UserScreen = () => {
             .finally(() => {
                 handlerApp.setLoader(false);
             });
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profileFilter, activeFilter]);
 
     useEffect(() => {
         getUsers();
-    }, []);
+    }, [getUsers]);
+
+    const filteredUsers = useMemo(() => {
+        const term = nameFilter.trim().toLowerCase();
+        if (term === "") return users;
+        return users.filter((u) => {
+            const fullName = `${u.user_name} ${u.user_lastname}`.toLowerCase();
+            return fullName.includes(term);
+        });
+    }, [users, nameFilter]);
+
+    const handleClearFilters = () => {
+        setNameFilter("");
+        setProfileFilter("");
+        setActiveFilter("");
+    };
 
     const handleConfirmDelete = async () => {
         if (!selectedUser) return;
@@ -69,7 +117,7 @@ const UserScreen = () => {
 
     const columns = [
         {
-            name: "ID",
+            name: t("userScreen.table.id"),
             selector: (row) => row.user_id,
             sortable: true,
             center: true,
@@ -77,7 +125,7 @@ const UserScreen = () => {
             cell: (row) => `#${row.user_id}`,
         },
         {
-            name: "Usuario",
+            name: t("userScreen.table.user"),
             selector: (row) => `${row.user_name} ${row.user_lastname}`,
             sortable: true,
             grow: 2.5,
@@ -100,7 +148,7 @@ const UserScreen = () => {
             },
         },
         {
-            name: "Perfiles",
+            name: t("userScreen.table.profiles"),
             selector: (row) => row.profiles_names,
             sortable: true,
             grow: 1.8,
@@ -119,18 +167,18 @@ const UserScreen = () => {
             },
         },
         {
-            name: "Estado",
+            name: t("userScreen.table.status"),
             selector: (row) => row.user_active,
             sortable: true,
             center: true,
             grow: 1,
             cell: (row) =>
                 row.user_active
-                    ? <Badge type="Success" text="Activo" pill />
-                    : <Badge type="Danger" text="Inactivo" pill />,
+                    ? <Badge type="Success" text={t("userScreen.status.active")} pill />
+                    : <Badge type="Danger" text={t("userScreen.status.inactive")} pill />,
         },
         {
-            name: "Acciones",
+            name: t("userScreen.table.actions"),
             ignoreRowClick: true,
             center: true,
             grow: 1.5,
@@ -140,8 +188,8 @@ const UserScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-view"
-                            title="Ver"
-                            aria-label="Ver"
+                            title={t("userScreen.actions.view")}
+                            aria-label={t("userScreen.actions.view")}
                             onClick={() => navigate(`/users/${row.user_id}`)}
                         >
                             <i className="bi bi-eye"></i>
@@ -151,8 +199,8 @@ const UserScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-edit"
-                            title="Editar"
-                            aria-label="Editar"
+                            title={t("userScreen.actions.edit")}
+                            aria-label={t("userScreen.actions.edit")}
                             onClick={() => navigate(`/users/edit/${row.user_id}`)}
                         >
                             <i className="bi bi-pencil"></i>
@@ -162,8 +210,8 @@ const UserScreen = () => {
                         <button
                             type="button"
                             className="btn-table-action btn-table-delete"
-                            title="Eliminar"
-                            aria-label="Eliminar"
+                            title={t("userScreen.actions.delete")}
+                            aria-label={t("userScreen.actions.delete")}
                             onClick={() => {
                                 setSelectedUser(row);
                                 setDeleteModalOpen(true);
@@ -177,16 +225,18 @@ const UserScreen = () => {
         },
     ];
 
+    const hasActiveFilters = nameFilter.trim() !== "" || profileFilter !== "" || activeFilter !== "";
+
     return (
         <div className="container-fluid p-4">
             <div className="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom gap-3">
                 <div>
                     <h2 className="fw-bold mb-1 d-flex align-items-center gap-2">
                         <i className="bi bi-people-fill text-primary"></i>
-                        Gestión de Usuarios
+                        {t("userScreen.title")}
                     </h2>
                     <p className="text-secondary mb-0">
-                        Administra perfiles, accesos y estado del personal registrado en SIGECI.
+                        {t("userScreen.description")}
                     </p>
                 </div>
                 {app?.permissions?.["users"]?.includes("create") && (
@@ -197,16 +247,96 @@ const UserScreen = () => {
                             onClick={() => navigate("/users/create")}
                         >
                             <i className="bi bi-plus-circle"></i>
-                            <span>Nuevo Usuario</span>
+                            <span>{t("userScreen.newUser")}</span>
                         </button>
                     </div>
                 )}
             </div>
 
-            <div className="border rounded">
+            {/* Barra de filtros combinables (Nombre + Perfil + Estado) */}
+            <div className="card shadow-sm mb-3">
+                <div className="card-body py-3">
+                    <div className="row g-3 align-items-end">
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="filter-name" className="form-label fw-semibold small mb-1">
+                                {t("userScreen.filters.nameLabel")}
+                            </label>
+                            <div className="input-group">
+                                <span className="input-group-text bg-white">
+                                    <i className="bi bi-search text-muted"></i>
+                                </span>
+                                <input
+                                    id="filter-name"
+                                    type="text"
+                                    className="form-control"
+                                    placeholder={t("userScreen.filters.namePlaceholder")}
+                                    value={nameFilter}
+                                    onChange={(e) => setNameFilter(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="filter-profile" className="form-label fw-semibold small mb-1">
+                                {t("userScreen.filters.profileLabel")}
+                            </label>
+                            <select
+                                id="filter-profile"
+                                className="form-select"
+                                value={profileFilter}
+                                onChange={(e) => setProfileFilter(e.target.value)}
+                            >
+                                <option value="">{t("userScreen.filters.allProfiles")}</option>
+                                {profiles.map((p) => (
+                                    <option key={p.profile_id} value={String(p.profile_id)}>
+                                        {p.profile_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-2">
+                            <label htmlFor="filter-active" className="form-label fw-semibold small mb-1">
+                                {t("userScreen.filters.activeLabel")}
+                            </label>
+                            <select
+                                id="filter-active"
+                                className="form-select"
+                                value={activeFilter}
+                                onChange={(e) => setActiveFilter(e.target.value)}
+                            >
+                                <option value="">{t("userScreen.filters.allStatuses")}</option>
+                                <option value="true">{t("userScreen.filters.active")}</option>
+                                <option value="false">{t("userScreen.filters.inactive")}</option>
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            {hasActiveFilters ? (
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary d-flex align-items-center gap-1"
+                                    onClick={handleClearFilters}
+                                >
+                                    <i className="bi bi-x-circle"></i>
+                                    <span>{t("userScreen.filters.clear")}</span>
+                                </button>
+                            ) : (
+                                <span />
+                            )}
+
+                            <span className="text-muted small ms-auto">
+                                {t("userScreen.filters.foundCount", { count: filteredUsers.length })}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="border rounded bg-white">
                 <DataTable
                     columns={columns}
-                    data={users}
+                    data={filteredUsers}
                     pagination
                     paginationPerPage={10}
                     paginationRowsPerPageOptions={[10, 50, 100]}
@@ -215,7 +345,11 @@ const UserScreen = () => {
                     noDataComponent={
                         <div className="py-5 text-center text-muted">
                             <i className="bi bi-people fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            <p className="mb-0">No hay usuarios registrados.</p>
+                            <p className="mb-0">
+                                {hasActiveFilters
+                                    ? t("userScreen.empty.noResults")
+                                    : t("userScreen.empty.noUsers")}
+                            </p>
                         </div>
                     }
                 />
@@ -224,18 +358,18 @@ const UserScreen = () => {
             <Modal
                 show={deleteModalOpen}
                 onClose={() => setDeleteModalOpen(false)}
-                title="Confirmar Eliminación"
+                title={t("userScreen.deleteModal.title")}
                 size="md"
                 footer={
                     <>
-                        <ButtonSecondary label="Cancelar" onClick={() => setDeleteModalOpen(false)} />
+                        <ButtonSecondary label={t("userScreen.deleteModal.cancel")} onClick={() => setDeleteModalOpen(false)} />
                         <button
                             type="button"
                             className="btn btn-danger d-flex align-items-center gap-1 shadow-sm"
                             onClick={handleConfirmDelete}
                         >
                             <i className="bi bi-trash-fill"></i>
-                            <span>Sí, eliminar</span>
+                            <span>{t("userScreen.deleteModal.confirm")}</span>
                         </button>
                     </>
                 }
@@ -245,9 +379,9 @@ const UserScreen = () => {
                         <div className="text-danger mb-3">
                             <i className="bi bi-exclamation-triangle-fill" style={{ fontSize: "3rem" }}></i>
                         </div>
-                        <h5 className="fw-bold text-dark">¿Estás seguro de eliminar este usuario?</h5>
+                        <h5 className="fw-bold text-dark">{t("userScreen.deleteModal.question")}</h5>
                         <p className="text-muted px-3 mb-0">
-                            Se desactivará el acceso de{" "}
+                            {t("userScreen.deleteModal.warningPrefix")}{" "}
                             <strong>{`${selectedUser.user_name} ${selectedUser.user_lastname}`.trim()}</strong>{" "}
                             (<code>{selectedUser.user_email}</code>).
                         </p>

@@ -52,6 +52,50 @@
         "deleteModalDesc": "Esta acción desactivará tu cuenta y cerrará tu sesión. Ingresa tu contraseña actual para confirmar.",
         "confirmDeleteBtn": "Sí, eliminar mi cuenta"
     },
+    "userScreen": {
+        "title": "Gestión de Usuarios",
+        "description": "Administra perfiles, accesos y estado del personal registrado en SIGECI.",
+        "newUser": "Nuevo Usuario",
+        "filters": {
+            "nameLabel": "Filtrar por Nombre",
+            "namePlaceholder": "Nombre o apellido...",
+            "profileLabel": "Filtrar por Perfil",
+            "allProfiles": "Todos los perfiles",
+            "activeLabel": "Filtrar por Estado",
+            "allStatuses": "Todos los estados",
+            "active": "Activo",
+            "inactive": "Inactivo",
+            "clear": "Limpiar filtros",
+            "foundCount": "{{count}} usuario(s) encontrado(s)"
+        },
+        "table": {
+            "id": "ID",
+            "user": "Usuario",
+            "profiles": "Perfiles",
+            "status": "Estado",
+            "actions": "Acciones"
+        },
+        "status": {
+            "active": "Activo",
+            "inactive": "Inactivo"
+        },
+        "actions": {
+            "view": "Ver",
+            "edit": "Editar",
+            "delete": "Eliminar"
+        },
+        "empty": {
+            "noResults": "No se encontraron usuarios con los filtros seleccionados.",
+            "noUsers": "No hay usuarios registrados."
+        },
+        "deleteModal": {
+            "title": "Confirmar Eliminación",
+            "question": "¿Estás seguro de eliminar este usuario?",
+            "warningPrefix": "Se desactivará el acceso de",
+            "cancel": "Cancelar",
+            "confirm": "Sí, eliminar"
+        }
+    },
     "eventScreen": {
         "title": "Gestión de Eventos",
         "description": "Consulta el cronograma académico en vista de tabla o calendario y gestiona sus tópicos.",

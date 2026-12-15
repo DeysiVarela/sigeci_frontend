@@ -52,6 +52,50 @@
         "deleteModalDesc": "This action will deactivate your account and close your session. Enter your current password to confirm.",
         "confirmDeleteBtn": "Yes, delete my account"
     },
+    "userScreen": {
+        "title": "User Management",
+        "description": "Manage profiles, access permissions, and status of staff registered in SIGECI.",
+        "newUser": "New User",
+        "filters": {
+            "nameLabel": "Filter by Name",
+            "namePlaceholder": "First or last name...",
+            "profileLabel": "Filter by Profile",
+            "allProfiles": "All profiles",
+            "activeLabel": "Filter by Status",
+            "allStatuses": "All statuses",
+            "active": "Active",
+            "inactive": "Inactive",
+            "clear": "Clear filters",
+            "foundCount": "{{count}} user(s) found"
+        },
+        "table": {
+            "id": "ID",
+            "user": "User",
+            "profiles": "Profiles",
+            "status": "Status",
+            "actions": "Actions"
+        },
+        "status": {
+            "active": "Active",
+            "inactive": "Inactive"
+        },
+        "actions": {
+            "view": "View",
+            "edit": "Edit",
+            "delete": "Delete"
+        },
+        "empty": {
+            "noResults": "No users found matching the selected filters.",
+            "noUsers": "No registered users."
+        },
+        "deleteModal": {
+            "title": "Confirm Deletion",
+            "question": "Are you sure you want to delete this user?",
+            "warningPrefix": "Access will be deactivated for",
+            "cancel": "Cancel",
+            "confirm": "Yes, delete"
+        }
+    },
     "eventScreen": {
         "title": "Event Management",
         "description": "Check the academic schedule in table or calendar view and manage its topics.",
