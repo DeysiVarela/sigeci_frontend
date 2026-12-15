@@ -31,7 +31,7 @@ const profileName = String(activeProfile?.name || "")
   const canAccessReviewerDashboard =
     hasEvaluationPermission || REVIEWER_PROFILES.includes(profileName);
    
-  const isAuthor = ["AUTHOR", "AUTOR"].includes(profileName);  
+  const isAuthor = ["AUTHOR"].includes(profileName);  
 
   const [activeTab, setActiveTab] = useState(
     canAccessReviewerDashboard ? defaultTab || "reviewer" : "general"
@@ -98,7 +98,7 @@ const profileName = String(activeProfile?.name || "")
         <div className="container-fluid">
           {effectiveTab === "reviewer" ? (
             <ReviewerDashboardSection />
-          ) : isAuthor ? (
+          ) : isAuthor && app?.permissions?.["home"]?.includes("view") ? (
             <AuthorDashboardSection />
           ) : (
             <>
