@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import DataTable from "react-data-table-component";
 import Badge from "../../components/badges/Badge";
@@ -16,6 +16,7 @@ const UserScreen = () => {
 
     const [users, setUsers] = useState([]);
     const [profiles, setProfiles] = useState([]);
+    const [nameFilter, setNameFilter] = useState("");
     const [profileFilter, setProfileFilter] = useState("");
     const [activeFilter, setActiveFilter] = useState("");
     const [selectedUser, setSelectedUser] = useState(null);
@@ -74,7 +75,17 @@ const UserScreen = () => {
         getUsers();
     }, [getUsers]);
 
+    const filteredUsers = useMemo(() => {
+        const term = nameFilter.trim().toLowerCase();
+        if (term === "") return users;
+        return users.filter((u) => {
+            const fullName = `${u.user_name} ${u.user_lastname}`.toLowerCase();
+            return fullName.includes(term);
+        });
+    }, [users, nameFilter]);
+
     const handleClearFilters = () => {
+        setNameFilter("");
         setProfileFilter("");
         setActiveFilter("");
     };
@@ -212,7 +223,7 @@ const UserScreen = () => {
         },
     ];
 
-    const hasActiveFilters = profileFilter !== "" || activeFilter !== "";
+    const hasActiveFilters = nameFilter.trim() !== "" || profileFilter !== "" || activeFilter !== "";
 
     return (
         <div className="container-fluid p-4">
@@ -240,10 +251,29 @@ const UserScreen = () => {
                 )}
             </div>
 
-            {/* Barra de 2 filtros combinables (Perfil + Estado) */}
+            {/* Barra de filtros combinables (Nombre + Perfil + Estado) */}
             <div className="card shadow-sm mb-3">
                 <div className="card-body py-3">
                     <div className="row g-3 align-items-end">
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="filter-name" className="form-label fw-semibold small mb-1">
+                                Filtrar por Nombre
+                            </label>
+                            <div className="input-group">
+                                <span className="input-group-text bg-white">
+                                    <i className="bi bi-search text-muted"></i>
+                                </span>
+                                <input
+                                    id="filter-name"
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Nombre o apellido..."
+                                    value={nameFilter}
+                                    onChange={(e) => setNameFilter(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
                         <div className="col-12 col-md-4 col-lg-3">
                             <label htmlFor="filter-profile" className="form-label fw-semibold small mb-1">
                                 Filtrar por Perfil
@@ -263,7 +293,7 @@ const UserScreen = () => {
                             </select>
                         </div>
 
-                        <div className="col-12 col-md-4 col-lg-3">
+                        <div className="col-12 col-md-4 col-lg-2">
                             <label htmlFor="filter-active" className="form-label fw-semibold small mb-1">
                                 Filtrar por Estado
                             </label>
@@ -279,7 +309,7 @@ const UserScreen = () => {
                             </select>
                         </div>
 
-                        <div className="col-12 col-md-4 col-lg-6 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div className="col-12 col-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
                             {hasActiveFilters ? (
                                 <button
                                     type="button"
@@ -294,7 +324,7 @@ const UserScreen = () => {
                             )}
 
                             <span className="text-muted small ms-auto">
-                                {users.length} usuario(s) encontrado(s)
+                                {filteredUsers.length} usuario(s) encontrado(s)
                             </span>
                         </div>
                     </div>
@@ -304,7 +334,7 @@ const UserScreen = () => {
             <div className="border rounded bg-white">
                 <DataTable
                     columns={columns}
-                    data={users}
+                    data={filteredUsers}
                     pagination
                     paginationPerPage={10}
                     paginationRowsPerPageOptions={[10, 50, 100]}
