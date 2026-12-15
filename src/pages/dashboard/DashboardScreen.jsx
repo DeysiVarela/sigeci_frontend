@@ -2,15 +2,24 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import { AppContext } from "../../context/AppContext";
 import ReviewerDashboardSection from "./ReviewerDashboardSection";
+import AuthorDashboardSection from "./AuthorDashboardSection";
 
 const REVIEWER_PROFILES = ["ADMIN", "REVIEWER", "JURADO", "COMMITTEE", "COMITE"];
 
 const DashboardScreen = ({ defaultTab = null }) => {
   const { app } = useContext(AppContext);
 
-  const profileName = String(
-    app?.profileName || app?.profile_name || app?.role || ""
-  )
+const profiles = Array.isArray(app?.profiles) ? app.profiles : [];
+
+const activeProfileId = Number(
+    app?.profile || localStorage.getItem("profile") || 0
+);
+
+const activeProfile = profiles.find(
+    (profile) => Number(profile.id) === activeProfileId
+);
+
+const profileName = String(activeProfile?.name || "")
     .trim()
     .toUpperCase();
 
@@ -21,6 +30,8 @@ const DashboardScreen = ({ defaultTab = null }) => {
 
   const canAccessReviewerDashboard =
     hasEvaluationPermission || REVIEWER_PROFILES.includes(profileName);
+   
+  const isAuthor = ["AUTHOR", "AUTOR"].includes(profileName);  
 
   const [activeTab, setActiveTab] = useState(
     canAccessReviewerDashboard ? defaultTab || "reviewer" : "general"
@@ -51,7 +62,11 @@ const DashboardScreen = ({ defaultTab = null }) => {
           <div className="row align-items-center">
             <div className="col-sm-6">
               <h1 className="mb-0 fs-3">
-                {effectiveTab === "reviewer" ? "Dashboard Jurado" : "Dashboard General"}
+                {effectiveTab === "reviewer"
+                  ? "Dashboard Jurado"
+                  : isAuthor
+                    ? "Dashboard Autor"
+                    : "Dashboard General"}
               </h1>
             </div>
             {canAccessReviewerDashboard && (
@@ -83,6 +98,8 @@ const DashboardScreen = ({ defaultTab = null }) => {
         <div className="container-fluid">
           {effectiveTab === "reviewer" ? (
             <ReviewerDashboardSection />
+          ) : isAuthor ? (
+            <AuthorDashboardSection />
           ) : (
             <>
               {/* Small boxes (Stat box) */}
