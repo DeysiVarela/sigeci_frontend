@@ -52,7 +52,7 @@
         "deleteModalDesc": "Esta acción desactivará tu cuenta y cerrará tu sesión. Ingresa tu contraseña actual para confirmar.",
         "confirmDeleteBtn": "Sí, eliminar mi cuenta"
     },
-    "userScreen": {
+"userScreen": {
         "title": "Gestión de Usuarios",
         "description": "Administra perfiles, accesos y estado del personal registrado en SIGECI.",
         "newUser": "Nuevo Usuario",
@@ -67,6 +67,21 @@
             "inactive": "Inactivo",
             "clear": "Limpiar filtros",
             "foundCount": "{{count}} usuario(s) encontrado(s)"
+        },
+        "view": {
+            "notFound": "No se encontró ningún usuario con el identificador",
+            "backToList": "Volver al Listado",
+            "backTooltip": "Volver",
+            "editUser": "Editar Usuario",
+            "infoTitle": "Información del Usuario",
+            "fullName": "Nombre completo:",
+            "email": "Correo electrónico:",
+            "profiles": "Perfiles:",
+            "status": "Estado:",
+            "articlesTitle": "Artículos Publicados ({{count}})",
+            "noArticles": "Este usuario no tiene artículos publicados registrados.",
+            "articleTopic": "Tópico:",
+            "articleDate": "Fecha:"
         },
         "table": {
             "id": "ID",

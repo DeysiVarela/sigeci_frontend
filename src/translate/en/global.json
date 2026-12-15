@@ -52,7 +52,7 @@
         "deleteModalDesc": "This action will deactivate your account and close your session. Enter your current password to confirm.",
         "confirmDeleteBtn": "Yes, delete my account"
     },
-    "userScreen": {
+"userScreen": {
         "title": "User Management",
         "description": "Manage profiles, access permissions, and status of staff registered in SIGECI.",
         "newUser": "New User",
@@ -67,6 +67,21 @@
             "inactive": "Inactive",
             "clear": "Clear filters",
             "foundCount": "{{count}} user(s) found"
+        },
+        "view": {
+            "notFound": "No user was found with identifier",
+            "backToList": "Back to List",
+            "backTooltip": "Back",
+            "editUser": "Edit User",
+            "infoTitle": "User Information",
+            "fullName": "Full name:",
+            "email": "Email address:",
+            "profiles": "Profiles:",
+            "status": "Status:",
+            "articlesTitle": "Published Articles ({{count}})",
+            "noArticles": "This user has no registered published articles.",
+            "articleTopic": "Topic:",
+            "articleDate": "Date:"
         },
         "table": {
             "id": "ID",
