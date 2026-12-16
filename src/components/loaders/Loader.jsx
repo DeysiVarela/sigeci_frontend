@@ -1,7 +1,9 @@
 import { useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { LoaderContext } from "../../context/LoaderContext";
 
-const Loader = ({ message = "Cargando..." }) => {
+const Loader = ({ message = null }) => {
+    const { t } = useTranslation();
     const { loader } = useContext(LoaderContext);
 
     if (!loader) return null;
@@ -28,10 +30,10 @@ const Loader = ({ message = "Cargando..." }) => {
                 role="status"
                 style={{ width: "3.5rem", height: "3.5rem" }}
             >
-                <span className="visually-hidden">Loading...</span>
+                <span className="visually-hidden">{t("common.loading")}</span>
             </div>
             <span className="text-white fw-semibold fs-5 tracking-wide">
-                {message}
+                {message ? message : t("common.loading")}
             </span>
         </div>
     );

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 const Modal = ({
     show,
@@ -11,6 +12,8 @@ const Modal = ({
     scrollable = false,
     backdrop = true
 }) => {
+    const { t } = useTranslation();
+
     useEffect(() => {
         if (show) {
             document.body.classList.add("modal-open");
@@ -49,7 +52,7 @@ const Modal = ({
                                 <button
                                     type="button"
                                     className="btn-close"
-                                    aria-label="Close"
+                                    aria-label={t("common.close")}
                                     onClick={onClose}
                                 ></button>
                             </div>

@@ -1,4 +1,42 @@
 {
+        "common": {
+        "accept": "Accept",
+        "close": "Close",
+        "loading": "Loading...",
+        "unexpectedError": "An unexpected error occurred.",
+        "operationSuccess": "Operation completed successfully.",
+        "verifyingSession": "Verifying session...",
+        "selectOption": "Select an option",
+        "noPermissions": "No permissions",
+        "closeMenu": "Close menu",
+        "toggleSidebar": "Toggle sidebar",
+        "mainNavigation": "Main navigation",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password"
+    },
+    "validation": {
+        "required": "This field is required",
+        "email": "This field must be a valid email address",
+        "min": "The value of {{name}} is lower than required",
+        "max": "The value of {{name}} exceeds the maximum allowed",
+        "minLength": "This field must have at least {{length}} characters",
+        "pattern": "This field has an invalid format",
+        "numberMin": "The value must be at least {{min}}",
+        "numberMax": "The value cannot exceed {{max}}",
+        "passwordMinLength": "Password must be at least 8 characters long",
+        "passwordStrong": "Password must be strong (uppercase, lowercase, number and symbol)",
+        "pinLength": "The PIN must have {{length}} digits",
+        "selectAtLeastOneRole": "You must select at least one role",
+        "pdfLabel": "PDF file",
+        "pdfHint": "PDF format. Maximum size: {{size}} MB.",
+        "pdfRequired": "The PDF file is required",
+        "pdfOnly": "Only PDF files are allowed",
+        "pdfMaxSize": "The file cannot exceed {{size}} MB"
+    },
+    "footer": {
+        "developedBy": "Developed by Group 5 of Univalle"
+    },
+
     "0000": "You do not have permission for this action",
     "0001": "Error 2",
     "0002": "Success 1",

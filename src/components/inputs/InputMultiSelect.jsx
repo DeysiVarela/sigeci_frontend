@@ -1,4 +1,5 @@
 import { Controller } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 const InputMultiSelect = ({
     control,
@@ -8,12 +9,14 @@ const InputMultiSelect = ({
     errors = {},
     required = false,
 }) => {
+    const { t } = useTranslation();
+
     return (
         <Controller
             control={control}
             name={name}
             rules={{
-                required: required ? "Debes seleccionar al menos un rol" : false,
+                required: required ? t("validation.selectAtLeastOneRole") : false,
             }}
             defaultValue={[]} // Arreglo vacío por defecto
             render={({ field }) => {
@@ -61,7 +64,7 @@ const InputMultiSelect = ({
                         {errors?.type && (
                             <p className="small text-danger mt-1">
                                 <span className="me-1">⚠️</span>
-                                {errors.message}
+                                {errors.type === "required" ? t("validation.selectAtLeastOneRole") : errors.message}
                             </p>
                         )}
                     </div>

@@ -1,4 +1,42 @@
 {
+        "common": {
+        "accept": "Aceptar",
+        "close": "Cerrar",
+        "loading": "Cargando...",
+        "unexpectedError": "Ocurrió un error inesperado.",
+        "operationSuccess": "Operación realizada exitosamente.",
+        "verifyingSession": "Verificando sesión...",
+        "selectOption": "Seleccione una opción",
+        "noPermissions": "No hay permisos",
+        "closeMenu": "Cerrar menú",
+        "toggleSidebar": "Mostrar u ocultar menú lateral",
+        "mainNavigation": "Navegación principal",
+        "showPassword": "Ver contraseña",
+        "hidePassword": "Ocultar contraseña"
+    },
+    "validation": {
+        "required": "Este campo es obligatorio",
+        "email": "Este campo debe ser un correo electrónico válido",
+        "min": "El valor de {{name}} es menor al requerido",
+        "max": "El valor de {{name}} supera el máximo permitido",
+        "minLength": "Este campo debe tener al menos {{length}} caracteres",
+        "pattern": "Este campo no tiene un formato válido",
+        "numberMin": "El valor debe ser como mínimo {{min}}",
+        "numberMax": "El valor no puede superar {{max}}",
+        "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
+        "passwordStrong": "La contraseña debe ser segura (mayúscula, minúscula, número y símbolo)",
+        "pinLength": "El PIN debe tener {{length}} dígitos",
+        "selectAtLeastOneRole": "Debes seleccionar al menos un rol",
+        "pdfLabel": "Archivo PDF",
+        "pdfHint": "Formato PDF. Tamaño máximo: {{size}} MB.",
+        "pdfRequired": "El archivo PDF es requerido",
+        "pdfOnly": "Solo se permiten archivos en formato PDF",
+        "pdfMaxSize": "El archivo no puede superar los {{size}} MB"
+    },
+    "footer": {
+        "developedBy": "Desarrollado por Grupo 5 de Univalle"
+    },
+
     "0000": "No tienes permisos para esta acción",
     "0001": "Error 2",
     "0002": "Success 1",
