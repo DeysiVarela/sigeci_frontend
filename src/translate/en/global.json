@@ -1,4 +1,69 @@
 {
+        "auth": {
+        "common": {
+            "email": "Email",
+            "password": "Password",
+            "backToLogin": "Back to login",
+            "maxChars": "Maximum {{max}} characters",
+            "captchaRequired": "Complete the CAPTCHA to continue.",
+            "captchaBeforeSubmit": "Complete the CAPTCHA before submitting.",
+            "captchaLoadError": "We could not load the CAPTCHA. Please try again.",
+            "captchaNotConfigured": "The CAPTCHA is not configured. Please contact support.",
+            "connectionError": "We could not connect to the service. Please try again."
+        },
+        "login": {
+            "title": "Sign in to get started",
+            "rememberMe": "Remember me",
+            "submit": "Sign in",
+            "submitting": "Signing in...",
+            "google": "Sign in with Google",
+            "forgotPassword": "Forgot your password?",
+            "noAccount": "Don't have an account?",
+            "register": "Sign up",
+            "selectProfile": "Select a profile",
+            "selectProfileRequired": "You must select a profile.",
+            "invalidCredentials": "The credentials are not valid.",
+            "credentialsFailed": "We could not sign you in. Check your credentials.",
+            "failed": "We could not sign you in. Check your credentials and the CAPTCHA and try again."
+        },
+        "register": {
+            "title": "Create author account",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "confirmPassword": "Confirm password",
+            "passwordHint": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
+            "submit": "Create account",
+            "submitting": "Creating account...",
+            "haveAccount": "Already have an account?",
+            "success": "Account created successfully. You can now sign in.",
+            "failed": "We could not create the account. Check your details (the email may already be registered) and try again.",
+            "namePattern": "Only letters, spaces, apostrophes (') and hyphens (-) are allowed",
+            "passwordNoSpaces": "The password cannot contain spaces",
+            "passwordStrong": "Must contain at least 8 characters, an uppercase letter, a lowercase letter, a number and a special character",
+            "passwordMismatch": "Passwords do not match",
+            "emailNoSpaces": "The email cannot contain spaces"
+        },
+        "forgot": {
+            "title": "Recover password",
+            "hint": "We will send a 6-digit PIN to your email.",
+            "submit": "Send code",
+            "submitting": "Sending code...",
+            "failed": "We could not send the code. Please try again."
+        },
+        "reset": {
+            "title": "Enter the PIN",
+            "hint": "Check your email. The PIN has 6 digits.",
+            "pinLabel": "Verification PIN",
+            "newPassword": "New password",
+            "confirm": "Confirm PIN",
+            "resend": "Resend PIN",
+            "resendIn": "Resend PIN (available in {{seconds}} s)",
+            "resent": "We sent you a new PIN. Check your email.",
+            "resendFailed": "We could not resend the PIN. Please try again later.",
+            "failed": "We could not reset the password. Check the PIN and try again."
+        }
+    },
+
         "common": {
         "accept": "Accept",
         "close": "Close",

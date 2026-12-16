@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import ReCAPTCHA from "react-google-recaptcha";
@@ -6,9 +6,10 @@ import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 import InputEmail from "../../components/inputs/InputEmail";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
+import { useTranslation } from "react-i18next";
 
 const EMAIL_MAX = 120;
-const CAPTCHA_MISSING = "Completa el CAPTCHA para continuar.";
+const CAPTCHA_MISSING = "auth.common.captchaRequired";
 
 const markRecoverySent = (email) => {
     sessionStorage.setItem("recovery_email", email);
@@ -16,6 +17,7 @@ const markRecoverySent = (email) => {
 };
 
 const ForgotPasswordScreen = () => {
+    const { t, i18n } = useTranslation();
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
@@ -26,9 +28,19 @@ const ForgotPasswordScreen = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const captchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
-    const { control, handleSubmit, formState: { errors } } = useForm({
+    const { control, handleSubmit, trigger, formState: { errors } } = useForm({
         mode: "onTouched",
     });
+
+    // Al cambiar de idioma se vuelven a validar los campos con error para que su mensaje cambie de idioma.
+    const errorsRef = useRef(errors);
+    useEffect(() => {
+        errorsRef.current = errors;
+    });
+    useEffect(() => {
+        const failing = Object.keys(errorsRef.current);
+        if (failing.length > 0) void trigger(failing);
+    }, [i18n.language, trigger]);
 
     const resetCaptcha = () => {
         captchaRef.current?.reset();
@@ -37,7 +49,7 @@ const ForgotPasswordScreen = () => {
 
     const submitData = async (data) => {
         if (!captchaSiteKey) {
-            setSubmitError("El CAPTCHA no está configurado. Comunícate con soporte.");
+            setSubmitError("auth.common.captchaNotConfigured");
             return;
         }
         if (!captchaToken) {
@@ -61,11 +73,11 @@ const ForgotPasswordScreen = () => {
                 markRecoverySent(cleanEmail);
                 nav("/reset-pin");
             } else {
-                setSubmitError(res.message || "No fue posible enviar el código.");
+                setSubmitError("auth.forgot.failed");
                 resetCaptcha();
             }
         } catch (requestError) {
-            setSubmitError(requestError.message || "No fue posible enviar el código.");
+            setSubmitError(requestError?.isAxiosError ? "auth.common.connectionError" : "auth.forgot.failed");
             resetCaptcha();
         } finally {
             setIsSubmitting(false);
@@ -92,20 +104,20 @@ const ForgotPasswordScreen = () => {
                 </div>
                 <div className="card">
                     <div className="card-body login-card-body">
-                        <p className="login-box-msg">Recuperar contraseña</p>
+                        <p className="login-box-msg">{t("auth.forgot.title")}</p>
                         <p className="small text-muted text-center mb-3">
-                            Te enviaremos un PIN de 6 dígitos a tu correo.
+                            {t("auth.forgot.hint")}
                         </p>
 
                         <form onSubmit={submitForm} noValidate>
                             <InputEmail
                                 control={control}
-                                label="Correo electrónico"
+                                label={t("auth.common.email")}
                                 name="email"
                                 errors={errors.email}
                                 rules={{
                                     validate: (value) =>
-                                        (value || "").trim().length <= EMAIL_MAX || `Máximo ${EMAIL_MAX} caracteres`,
+                                        (value || "").trim().length <= EMAIL_MAX || t("auth.common.maxChars", { max: EMAIL_MAX }),
                                 }}
                                 required={true}
                             />
@@ -115,6 +127,7 @@ const ForgotPasswordScreen = () => {
                                     <ReCAPTCHA
                                         ref={captchaRef}
                                         sitekey={captchaSiteKey}
+                                        hl={i18n.language}
                                         onChange={(token) => {
                                             setCaptchaToken(token || "");
                                             setSubmitError("");
@@ -122,27 +135,27 @@ const ForgotPasswordScreen = () => {
                                         onExpired={() => setCaptchaToken("")}
                                         onErrored={() => {
                                             setCaptchaToken("");
-                                            setSubmitError("No pudimos cargar el CAPTCHA. Inténtalo nuevamente.");
+                                            setSubmitError("auth.common.captchaLoadError");
                                         }}
                                     />
                                 ) : (
                                     <p className="small text-danger mb-0" role="alert">
-                                        El CAPTCHA no está configurado. Comunícate con soporte.
+                                        {t("auth.common.captchaNotConfigured")}
                                     </p>
                                 )}
                                 {!captchaToken && submitError === CAPTCHA_MISSING && (
                                     <p id="captcha-error" className="small text-danger mt-1 mb-0" role="alert">
-                                        Completa el CAPTCHA antes de enviar.
+                                        {t("auth.common.captchaBeforeSubmit")}
                                     </p>
                                 )}
                             </div>
 
                             {submitError && submitError !== CAPTCHA_MISSING && (
-                                <div className="alert alert-danger" role="alert">{submitError}</div>
+                                <div className="alert alert-danger" role="alert">{t(submitError)}</div>
                             )}
 
                             <ButtonPrimary
-                                label={isSubmitting ? "Enviando código..." : "Enviar código"}
+                                label={isSubmitting ? t("auth.forgot.submitting") : t("auth.forgot.submit")}
                                 className="w-100"
                                 type="submit"
                                 disabled={isSubmitting}
@@ -150,7 +163,7 @@ const ForgotPasswordScreen = () => {
                         </form>
 
                         <p className="mt-3 mb-0 text-center">
-                            <Link to="/login">Volver al login</Link>
+                            <Link to="/login">{t("auth.common.backToLogin")}</Link>
                         </p>
                     </div>
                 </div>

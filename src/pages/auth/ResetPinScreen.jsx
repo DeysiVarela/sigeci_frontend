@@ -7,6 +7,7 @@ import InputPin from "../../components/inputs/InputPin";
 import InputPassword from "../../components/inputs/InputPassword";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonLink from "../../components/buttons/ButtonLink";
+import { useTranslation } from "react-i18next";
 
 const RESEND_SECONDS = 60;
 
@@ -21,6 +22,7 @@ const markSent = (secondsLeft = RESEND_SECONDS) => {
 };
 
 const ResetPinScreen = () => {
+    const { t } = useTranslation();
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
@@ -53,9 +55,9 @@ const ResetPinScreen = () => {
             await api.post("auth/password/forgot", { email: sessionStorage.getItem("recovery_email") });
             markSent();
             setSecondsLeft(RESEND_SECONDS);
-            setInfo("Te enviamos un nuevo PIN. Revisa tu correo.");
+            setInfo("auth.reset.resent");
         } catch (requestError) {
-            setError(requestError.message || "No fue posible reenviar el PIN.");
+            setError(requestError?.isAxiosError ? "auth.common.connectionError" : "auth.reset.resendFailed");
             if (requestError.status === 429) {
                 const match = /(\d+)/.exec(requestError.message);
                 if (match) {
@@ -81,7 +83,7 @@ const ResetPinScreen = () => {
             sessionStorage.removeItem("recovery_email");
             nav("/login");
         } catch (requestError) {
-            setError(requestError.message || "No fue posible restablecer la contraseña.");
+            setError(requestError?.isAxiosError ? "auth.common.connectionError" : "auth.reset.failed");
             handlerApp.setLoader(false);
         }
     };
@@ -101,15 +103,15 @@ const ResetPinScreen = () => {
                 </div>
                 <div className="card">
                     <div className="card-body login-card-body">
-                        <p className="login-box-msg">Ingresa el PIN</p>
+                        <p className="login-box-msg">{t("auth.reset.title")}</p>
                         <p className="small text-muted text-center mb-3">
-                            Revisa tu correo. El PIN tiene 6 dígitos.
+                            {t("auth.reset.hint")}
                         </p>
 
                         <form>
                             <InputPin
                                 control={control}
-                                label="PIN de verificación"
+                                label={t("auth.reset.pinLabel")}
                                 name="pin"
                                 errors={errors.pin}
                                 required={true}
@@ -118,25 +120,25 @@ const ResetPinScreen = () => {
 
                             <InputPassword
                                 control={control}
-                                label="Nueva contraseña"
+                                label={t("auth.reset.newPassword")}
                                 name="password"
-                                placeholder="Nueva contraseña"
+                                placeholder={t("auth.reset.newPassword")}
                                 errors={errors.password}
                                 required={true}
                             />
 
                             <ButtonPrimary
-                                label="Confirmar PIN"
+                                label={t("auth.reset.confirm")}
                                 className="w-100"
                                 onClick={handleSubmit(submitData)}
                             />
-                            {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
-                            {info && <div className="alert alert-success mt-3" role="status">{info}</div>}
+                            {error && <div className="alert alert-danger mt-3" role="alert">{t(error)}</div>}
+                            {info && <div className="alert alert-success mt-3" role="status">{t(info)}</div>}
                         </form>
 
                         <p className="mt-3 mb-0 text-center">
                             <ButtonLink
-                                label={secondsLeft > 0 ? `Reenviar PIN (disponible en ${secondsLeft} s)` : "Reenviar PIN"}
+                                label={secondsLeft > 0 ? t("auth.reset.resendIn", { seconds: secondsLeft }) : t("auth.reset.resend")}
                                 onClick={resendPin}
                                 disabled={secondsLeft > 0}
                             />
