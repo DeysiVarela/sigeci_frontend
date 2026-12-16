@@ -1,6 +1,7 @@
 import axios from "axios";
 import Swal from "sweetalert2";
 import HandlerApp from "../utils/HandlerApp";
+import i18n from "../config/i18n";
 import { useContext } from "react";
 import { useNavigate } from "react-router";
 import { AppContext } from "../context/AppContext";
@@ -39,7 +40,7 @@ export const useFetch = () => {
         handlerApp.setLoader(false);
         await Swal.fire({
             title: "",
-            text: "Session Expired",
+            text: i18n.t("session.expired"),
             icon: "info"
         });
         clearStorage();
@@ -69,7 +70,7 @@ export const useFetch = () => {
         handlerApp.setLoader(false);
         await Swal.fire({
             title: "",
-            text: "Not permission",
+            text: i18n.t("session.noPermission"),
             icon: "warning"
         });
     };
