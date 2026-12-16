@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import i18n from "../../config/i18n";
 import InputText from "../../components/inputs/InputText";
 import InputEmail from "../../components/inputs/InputEmail";
 import InputPassword from "../../components/inputs/InputPassword";
@@ -66,11 +67,11 @@ const UserProfileScreen = () => {
                             : ""
                     );
                 } else {
-                    handlerApp.showError(res.message);
+                    handlerApp.showError(i18n.t("feedback.profile.loadError"));
                 }
             })
-            .catch((err) => {
-                if (!cancelled) handlerApp.showError(err.message);
+            .catch(() => {
+                if (!cancelled) handlerApp.showError(i18n.t("feedback.profile.loadError"));
             })
             .finally(() => {
                 if (!cancelled) handlerApp.setLoader(false);
@@ -106,13 +107,13 @@ const UserProfileScreen = () => {
                     user_lastname: updated.user_lastname,
                     user_email: updated.user_email,
                 });
-                handlerApp.showOk(res.message);
+                handlerApp.showOk(t("feedback.profile.updateSuccess"));
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.profile.updateError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.profile.updateError"));
         }
     };
 
@@ -126,15 +127,15 @@ const UserProfileScreen = () => {
             handlerApp.setLoader(false);
 
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.profile.passwordSuccess"));
                 setShowPasswordSection(false);
                 resetPassword();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.profile.passwordError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.profile.passwordError"));
         }
     };
 
@@ -154,14 +155,14 @@ const UserProfileScreen = () => {
             if (res.success) {
                 closeDeleteModal();
                 localStorage.clear();
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.profile.deleteAccountSuccess"));
                 window.location.replace("/login");
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.profile.deleteAccountError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.profile.deleteAccountError"));
         }
     };
 

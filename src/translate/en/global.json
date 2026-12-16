@@ -1,4 +1,39 @@
 {
+    "feedback": {
+        "profile": {
+            "loadError": "Your profile could not be loaded.",
+            "updateSuccess": "Profile updated successfully.",
+            "updateError": "The profile could not be updated.",
+            "passwordSuccess": "Password updated successfully.",
+            "passwordError": "The password could not be updated. Check your current password.",
+            "deleteAccountSuccess": "Your account was deleted.",
+            "deleteAccountError": "The account could not be deleted. Check your password."
+        },
+        "users": {
+            "loadError": "The user list could not be loaded.",
+            "viewLoadError": "The user information could not be loaded.",
+            "deleteSuccess": "User deleted successfully.",
+            "deleteError": "The user could not be deleted."
+        },
+        "events": {
+            "loadError": "The events could not be loaded.",
+            "detailLoadError": "The event details could not be loaded.",
+            "createSuccess": "Event created successfully.",
+            "updateSuccess": "Event updated successfully.",
+            "saveError": "The event could not be saved.",
+            "deleteSuccess": "Event deleted successfully.",
+            "deleteError": "The event could not be deleted.",
+            "topicsOrderSuccess": "Topic order saved successfully.",
+            "topicsOrderError": "The topic order could not be saved.",
+            "articlesOrderSuccess": "Article order saved successfully.",
+            "articlesOrderError": "The article order could not be saved.",
+            "slotCreateSuccess": "Time slot added successfully.",
+            "slotUpdateSuccess": "Time slot updated successfully.",
+            "slotSaveError": "The time slot could not be saved.",
+            "slotDeleteSuccess": "Time slot deleted successfully.",
+            "slotDeleteError": "The time slot could not be deleted."
+        }
+    },
     "topicCatalog": {
         "names": {
             "inteligencia_artificial": "Artificial Intelligence",

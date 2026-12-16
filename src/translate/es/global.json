@@ -1,4 +1,39 @@
 {
+    "feedback": {
+        "profile": {
+            "loadError": "No se pudo cargar tu perfil.",
+            "updateSuccess": "Perfil actualizado correctamente.",
+            "updateError": "No se pudo actualizar el perfil.",
+            "passwordSuccess": "Contraseña actualizada correctamente.",
+            "passwordError": "No se pudo actualizar la contraseña. Verifica tu contraseña actual.",
+            "deleteAccountSuccess": "Tu cuenta fue eliminada.",
+            "deleteAccountError": "No se pudo eliminar la cuenta. Verifica tu contraseña."
+        },
+        "users": {
+            "loadError": "No se pudo cargar el listado de usuarios.",
+            "viewLoadError": "No se pudo cargar la información del usuario.",
+            "deleteSuccess": "Usuario eliminado correctamente.",
+            "deleteError": "No se pudo eliminar el usuario."
+        },
+        "events": {
+            "loadError": "No se pudieron cargar los eventos.",
+            "detailLoadError": "No se pudo cargar el detalle del evento.",
+            "createSuccess": "Evento creado correctamente.",
+            "updateSuccess": "Evento actualizado correctamente.",
+            "saveError": "No se pudo guardar el evento.",
+            "deleteSuccess": "Evento eliminado correctamente.",
+            "deleteError": "No se pudo eliminar el evento.",
+            "topicsOrderSuccess": "Orden de tópicos guardado correctamente.",
+            "topicsOrderError": "No se pudo guardar el orden de los tópicos.",
+            "articlesOrderSuccess": "Orden de artículos guardado correctamente.",
+            "articlesOrderError": "No se pudo guardar el orden de los artículos.",
+            "slotCreateSuccess": "Franja agregada correctamente.",
+            "slotUpdateSuccess": "Franja actualizada correctamente.",
+            "slotSaveError": "No se pudo guardar la franja.",
+            "slotDeleteSuccess": "Franja eliminada correctamente.",
+            "slotDeleteError": "No se pudo eliminar la franja."
+        }
+    },
     "topicCatalog": {
         "names": {
             "inteligencia_artificial": "Inteligencia Artificial",
