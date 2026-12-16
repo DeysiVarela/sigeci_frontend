@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import i18n from "../../config/i18n";
 import Card from "../../components/cards/Card";
 import Badge from "../../components/badges/Badge";
 import HandlerApp from "../../utils/HandlerApp";
@@ -39,10 +40,7 @@ const UserViewScreen = () => {
                     setUser(userResult.value.data);
                 } else {
                     setUser(null);
-                    const msg = userResult.status === "fulfilled"
-                        ? userResult.value.message
-                        : userResult.reason?.message;
-                    handlerApp.showError(msg);
+                    handlerApp.showError(i18n.t("feedback.users.viewLoadError"));
                 }
 
                 if (

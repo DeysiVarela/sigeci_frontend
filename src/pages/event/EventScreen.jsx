@@ -56,9 +56,9 @@ const EventScreen = () => {
                     setEvents([]);
                 }
             })
-            .catch((err) => {
+            .catch(() => {
                 setEvents([]);
-                handlerApp.showError(err.message);
+                handlerApp.showError(t("feedback.events.loadError"));
             })
             .finally(() => {
                 handlerApp.setLoader(false);
@@ -101,14 +101,14 @@ const EventScreen = () => {
             if (res.success) {
                 setFormModalOpen(false);
                 setEditingEvent(null);
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t(editingEvent ? "feedback.events.updateSuccess" : "feedback.events.createSuccess"));
                 getEvents();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.saveError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.saveError"));
         }
     };
 
@@ -121,15 +121,15 @@ const EventScreen = () => {
             setDeletingEvent(null);
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.events.deleteSuccess"));
                 getEvents();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.deleteError"));
             }
-        } catch (err) {
+        } catch {
             setDeletingEvent(null);
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.deleteError"));
         }
     };
 

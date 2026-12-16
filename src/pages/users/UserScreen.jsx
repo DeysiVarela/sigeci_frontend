@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import i18n from "../../config/i18n";
 import DataTable from "react-data-table-component";
 import Badge from "../../components/badges/Badge";
 import Modal from "../../components/modals/Modal";
@@ -60,12 +61,12 @@ const UserScreen = () => {
                     setUsers(res.data);
                 } else {
                     setUsers([]);
-                    handlerApp.showError(res.message);
+                    handlerApp.showError(i18n.t("feedback.users.loadError"));
                 }
             })
-            .catch((err) => {
+            .catch(() => {
                 setUsers([]);
-                handlerApp.showError(err.message);
+                handlerApp.showError(i18n.t("feedback.users.loadError"));
             })
             .finally(() => {
                 handlerApp.setLoader(false);
@@ -101,15 +102,15 @@ const UserScreen = () => {
             setDeleteModalOpen(false);
             setSelectedUser(null);
             if (res.success) {
-                handlerApp.showOk(res.message);
+                handlerApp.showOk(t("feedback.users.deleteSuccess"));
                 getUsers();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.users.deleteError"));
             }
-        } catch (err) {
+        } catch {
             setDeleteModalOpen(false);
             setSelectedUser(null);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.users.deleteError"));
         } finally {
             handlerApp.setLoader(false);
         }

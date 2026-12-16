@@ -105,14 +105,14 @@ const EventDetailScreen = () => {
                 setNotFound(true);
                 setEventData(null);
             }
-        } catch (err) {
+        } catch {
             setNotFound(true);
             setEventData(null);
-            handlerApp.showError(err.message);
+            handlerApp.showError(i18n.t("feedback.events.detailLoadError"));
         } finally {
             handlerApp.setLoader(false);
         }
-    }, [id]);
+    }, [id, i18n]);
 
     useEffect(() => {
         loadEventDetail();
@@ -152,14 +152,14 @@ const EventDetailScreen = () => {
             });
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.events.topicsOrderSuccess"));
                 await loadEventDetail();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.topicsOrderError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.topicsOrderError"));
         }
     };
 
@@ -182,14 +182,14 @@ const EventDetailScreen = () => {
             );
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.events.articlesOrderSuccess"));
                 await loadEventDetail();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.articlesOrderError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.articlesOrderError"));
         }
     };
 
@@ -207,14 +207,14 @@ const EventDetailScreen = () => {
             if (res.success) {
                 setScheduleModalOpen(false);
                 setEditingSchedule(null);
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t(editingSchedule ? "feedback.events.slotUpdateSuccess" : "feedback.events.slotCreateSuccess"));
                 await loadEventDetail();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.slotSaveError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.slotSaveError"));
         }
     };
 
@@ -227,15 +227,15 @@ const EventDetailScreen = () => {
             setDeletingSchedule(null);
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("feedback.events.slotDeleteSuccess"));
                 await loadEventDetail();
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("feedback.events.slotDeleteError"));
             }
-        } catch (err) {
+        } catch {
             setDeletingSchedule(null);
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError(t("feedback.events.slotDeleteError"));
         }
     };
 
