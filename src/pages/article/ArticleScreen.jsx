@@ -64,6 +64,32 @@ const ArticleScreen = () => {
         });
     };
 
+    const handleDeactivate = async (articleId) => {
+        const confirm = await Swal.fire({
+            title: t("articleDeactivate.title"),
+            text: t("articleDeactivate.warning"),
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: t("articleDeactivate.confirm"),
+            cancelButtonText: t("articleDeactivate.cancel")
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        handlerApp.setLoader(true);
+        api.patch(`article/${articleId}/inactive`)
+        .then( () =>{
+            handlerApp.showOk(t("articleDeactivate.success"));
+            getArticles();
+        }).catch(() =>{
+            handlerApp.showError(t("articleDeactivate.error"));
+        }).finally(() =>{
+            handlerApp.setLoader(false);
+        });
+    };
+
     const columns = [
         {
             name: "ID",
@@ -158,6 +184,18 @@ const ArticleScreen = () => {
                             onClick={() => navigate(`/article/edit/${row.article_id}`)}
                         >
                             <i className="bi bi-pencil"></i>
+                        </button>
+                    }
+                    {
+                        app?.permissions["article"]?.includes('inactive') &&
+                        <button
+                            type="button"
+                            className="btn-table-action btn-table-delete"
+                            title={t("articleDeactivate.button")}
+                            aria-label={t("articleDeactivate.button")}
+                            onClick={() => handleDeactivate(row.article_id)}
+                        >
+                            <i className="bi bi-slash-circle"></i>
                         </button>
                     }
                     {

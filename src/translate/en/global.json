@@ -1,4 +1,13 @@
 {
+    "articleDeactivate": {
+        "button": "Disable article",
+        "title": "Disable this article?",
+        "warning": "The article will no longer appear in searches or in the schedule. This action cannot be undone.",
+        "confirm": "Yes, disable",
+        "cancel": "Cancel",
+        "success": "Article disabled successfully.",
+        "error": "The article could not be disabled."
+    },
     "articleDetail": {
         "back": "Back",
         "backToList": "Back to List",
