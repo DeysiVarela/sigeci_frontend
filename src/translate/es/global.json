@@ -1,4 +1,50 @@
 {
+    "articleDetail": {
+        "back": "Volver",
+        "backToList": "Volver al Listado",
+        "edit": "Editar Artículo",
+        "notFound": "No se encontró ningún artículo con el identificador <strong>#{{id}}</strong>.",
+        "info": "Información del artículo",
+        "topic": "Línea temática",
+        "date": "Fecha",
+        "mainAuthor": "Autor principal",
+        "description": "Descripción / Resumen",
+        "content": "Contenido",
+        "coauthors": "Coautores",
+        "noCoauthors": "Este artículo no tiene coautores.",
+        "document": "Documento",
+        "currentVersion": "Versión actual:",
+        "noFile": "Sin archivo adjunto",
+        "versionHistory": "Historial de versiones:",
+        "quickActions": "Acciones rápidas:",
+        "print": "Imprimir / Exportar ficha",
+        "application": "Postulación",
+        "noApplication": "Este artículo aún no ha sido postulado a ningún evento.",
+        "applicationStatus": {
+            "pending": "Pendiente",
+            "inReview": "En revisión",
+            "accepted": "Aceptado",
+            "rejected": "Rechazado",
+            "presentationApproved": "Con aval para presentación",
+            "publicationApproved": "Con aval para publicación"
+        },
+        "reviews": "Revisión",
+        "noReviews": "Aún no hay evaluaciones para este artículo.",
+        "reviewProgress": "Evaluaciones recibidas: {{done}} de {{total}}",
+        "reviewer": "Jurado {{number}}",
+        "reviewStatus": {
+            "pending": "Pendiente",
+            "inReview": "En revisión",
+            "approved": "Aprobado",
+            "rejected": "Rechazado"
+        },
+        "stage": {
+            "initial": "Versión inicial (V{{version}})",
+            "presentation": "Versión para presentación (V{{version}})",
+            "publication": "Versión para publicación (V{{version}})",
+            "other": "Versión {{version}}"
+        }
+    },
     "coauthors": {
         "title": "Coautores",
         "counter": "{{current}} de {{max}}",
