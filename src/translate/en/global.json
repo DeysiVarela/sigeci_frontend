@@ -1,4 +1,50 @@
 {
+    "articleDetail": {
+        "back": "Back",
+        "backToList": "Back to List",
+        "edit": "Edit Article",
+        "notFound": "No article was found with the identifier <strong>#{{id}}</strong>.",
+        "info": "Article information",
+        "topic": "Topic",
+        "date": "Date",
+        "mainAuthor": "Main author",
+        "description": "Description / Summary",
+        "content": "Content",
+        "coauthors": "Co-authors",
+        "noCoauthors": "This article has no co-authors.",
+        "document": "Document",
+        "currentVersion": "Current version:",
+        "noFile": "No attached file",
+        "versionHistory": "Version history:",
+        "quickActions": "Quick actions:",
+        "print": "Print / Export sheet",
+        "application": "Application",
+        "noApplication": "This article has not been submitted to any event yet.",
+        "applicationStatus": {
+            "pending": "Pending",
+            "inReview": "In review",
+            "accepted": "Accepted",
+            "rejected": "Rejected",
+            "presentationApproved": "Approved for presentation",
+            "publicationApproved": "Approved for publication"
+        },
+        "reviews": "Review",
+        "noReviews": "There are no evaluations for this article yet.",
+        "reviewProgress": "Evaluations received: {{done}} of {{total}}",
+        "reviewer": "Reviewer {{number}}",
+        "reviewStatus": {
+            "pending": "Pending",
+            "inReview": "In review",
+            "approved": "Approved",
+            "rejected": "Rejected"
+        },
+        "stage": {
+            "initial": "Initial version (V{{version}})",
+            "presentation": "Presentation version (V{{version}})",
+            "publication": "Publication version (V{{version}})",
+            "other": "Version {{version}}"
+        }
+    },
     "coauthors": {
         "title": "Co-authors",
         "counter": "{{current}} of {{max}}",
