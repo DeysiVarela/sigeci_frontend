@@ -1,4 +1,18 @@
 {
+    "topicCatalog": {
+        "names": {
+            "inteligencia_artificial": "Artificial Intelligence",
+            "ciberseguridad": "Cybersecurity",
+            "ingenieria_de_software": "Software Engineering",
+            "sistemas_inteligentes": "Intelligent Systems",
+            "pruebas": "Testing"
+        },
+        "descriptions": {
+            "redes_neuronales_y_vision_por_computadora": "Neural networks and computer vision",
+            "criptografia_y_seguridad_en_sistemas_distribuidos": "Cryptography and security in distributed systems",
+            "metodologias_agiles_y_gestion_de_proyectos": "Agile methodologies and project management"
+        }
+    },
     "dashboardScreen": {
         "titleReviewer": "Reviewer Dashboard",
         "titleAuthor": "Author Dashboard",
@@ -274,7 +288,6 @@
     "footer": {
         "developedBy": "Developed by Group 5 of Univalle"
     },
-    
     "0000": "You do not have permission for this action",
     "0001": "Error 2",
     "0002": "Success 1",

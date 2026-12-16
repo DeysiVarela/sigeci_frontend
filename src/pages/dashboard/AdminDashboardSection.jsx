@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../config/i18n";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 
 const AdminDashboardSection = () => {
     const { t, i18n: i18nInstance } = useTranslation();
@@ -87,7 +88,7 @@ const AdminDashboardSection = () => {
             enabled: true,
         },
         xaxis: {
-            categories: byTopic.map(item => item.topic_subject),
+            categories: byTopic.map(item => topicName(t, item.topic_subject)),
             min: 0,
             forceNiceScale: true,
             labels: {

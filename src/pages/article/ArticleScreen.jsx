@@ -1,4 +1,5 @@
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useFetch } from "../../hooks/useFetch";
@@ -103,9 +104,9 @@ const ArticleScreen = () => {
             cell: row => (
                 <span
                     className="badge bg-light text-dark border text-truncate d-inline-block mw-100"
-                    title={t(row.topic_subject)}
+                    title={topicName(t, row.topic_subject)}
                 >
-                    {t(row.topic_subject)}
+                    {topicName(t, row.topic_subject)}
                 </span>
             )
         },

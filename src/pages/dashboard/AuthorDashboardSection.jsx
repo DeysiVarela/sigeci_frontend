@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../config/i18n";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 
 const AuthorDashboardSection = () => {
     const { t, i18n: i18nInstance } = useTranslation();
@@ -84,7 +85,7 @@ const AuthorDashboardSection = () => {
             type: "donut",
             toolbar: { show: false },
         },
-        labels: byTopic.map(item => item.topic_subject),
+        labels: byTopic.map(item => topicName(t, item.topic_subject)),
         legend: {
             position: "bottom",
             fontSize: "13px",

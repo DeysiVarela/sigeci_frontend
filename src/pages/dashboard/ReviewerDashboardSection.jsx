@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import DataTable from "react-data-table-component";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 import i18n from "../../config/i18n";
 
 // IN_REVIEW es el estado inicial de una asignación: sigue pendiente para el jurado
@@ -140,10 +141,11 @@ const ReviewerDashboardSection = () => {
             return (
                 (item.article_subject || "").toLowerCase().includes(term) ||
                 (item.topic_subject || "").toLowerCase().includes(term) ||
+                (topicName(t, item.topic_subject) || "").toLowerCase().includes(term) ||
                 (item.author_name || "").toLowerCase().includes(term)
             );
         });
-    }, [assignments, statusFilter, search]);
+    }, [assignments, statusFilter, search, t]);
 
     const columns = [
         {
@@ -180,8 +182,8 @@ const ReviewerDashboardSection = () => {
             sortable: true,
             grow: 1.4,
             cell: (row) => (
-                <span className="badge bg-light text-dark border text-truncate d-inline-block mw-100" title={row.topic_subject}>
-                    {row.topic_subject}
+                <span className="badge bg-light text-dark border text-truncate d-inline-block mw-100" title={topicName(t, row.topic_subject)}>
+                    {topicName(t, row.topic_subject)}
                 </span>
             ),
         },
@@ -440,7 +442,7 @@ const ReviewerDashboardSection = () => {
                                         return (
                                             <div key={topic.topic_id ?? "sin-topico"}>
                                                 <div className="d-flex justify-content-between small mb-1">
-                                                    <span className="fw-semibold">{topic.topic_subject}</span>
+                                                    <span className="fw-semibold">{topicName(t, topic.topic_subject)}</span>
                                                     <span className="text-muted">
                                                         {t("dashboardScreen.reviewer.topicProgress", { done: topic.completed, total: topic.total, pct })}
                                                     </span>

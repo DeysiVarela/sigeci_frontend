@@ -1,4 +1,18 @@
 {
+    "topicCatalog": {
+        "names": {
+            "inteligencia_artificial": "Inteligencia Artificial",
+            "ciberseguridad": "Ciberseguridad",
+            "ingenieria_de_software": "Ingeniería de Software",
+            "sistemas_inteligentes": "Sistemas Inteligentes",
+            "pruebas": "Pruebas"
+        },
+        "descriptions": {
+            "redes_neuronales_y_vision_por_computadora": "Redes neuronales y visión por computadora",
+            "criptografia_y_seguridad_en_sistemas_distribuidos": "Criptografía y seguridad en sistemas distribuidos",
+            "metodologias_agiles_y_gestion_de_proyectos": "Metodologías ágiles y gestión de proyectos"
+        }
+    },
     "dashboardScreen": {
         "titleReviewer": "Dashboard Jurado",
         "titleAuthor": "Dashboard Autor",
