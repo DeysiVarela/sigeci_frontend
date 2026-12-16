@@ -1,21 +1,26 @@
-import { useForm } from "react-hook-form";
-import { useEffect, useMemo, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { uploadFile } from "../../utils/uploadFiles";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { AppContext } from "../../context/AppContext";
 import Card from "../../components/cards/Card";
 import HandlerApp from "../../utils/HandlerApp";
 import { topicName } from "../../utils/topicLabel";
 import InputPdf from "../../components/inputs/InputPdf";
 import InputText from "../../components/inputs/InputText";
+import InputEmail from "../../components/inputs/InputEmail";
 import InputSelect from "../../components/inputs/InputSelect";
 import InputTextArea from "../../components/inputs/InputTextArea";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 
+const MAX_COAUTHORS = 10;
+
 const ArticleFormScreen = () => {
     const { t } = useTranslation();
+    const { app } = useContext(AppContext);
     const { id } = useParams();
     const isEdit = Boolean(id);
     const nav = useNavigate();
@@ -33,9 +38,20 @@ const ArticleFormScreen = () => {
         register,
         control,
         handleSubmit,
+        getValues,
         formState: { errors },
         reset,
-    } = useForm({ mode: "onChange" });
+    } = useForm({ mode: "onChange", defaultValues: { coauthors: [] } });
+
+    const { fields: coauthorFields, append: appendCoauthor, remove: removeCoauthor } = useFieldArray({
+        control,
+        name: "coauthors",
+    });
+    // Al crear, el autor principal es quien tiene la sesión. Al editar, el backend valida contra el creador.
+    const authorEmail = isEdit ? "" : String(app?.email || "").trim().toLowerCase();
+
+    const validateMaxLength = (value, length) =>
+        String(value || "").trim().length <= length || t("coauthors.maxLength", { length });
 
     useEffect(() => {
         let cancelled = false;
@@ -67,6 +83,14 @@ const ArticleFormScreen = () => {
                                 topic_id: articleRes.data.topic_id ? String(articleRes.data.topic_id) : "",
                                 article_description: articleRes.data.article_description || "",
                                 article: articleRes.data.article || "",
+                                coauthors: Array.isArray(articleRes.data.coauthors)
+                                    ? articleRes.data.coauthors.map((coauthor) => ({
+                                        coauthor_id: coauthor.coauthor_id,
+                                        coauthor_fullname: coauthor.coauthor_fullname,
+                                        coauthor_email: coauthor.coauthor_email,
+                                        coauthor_collage: coauthor.coauthor_collage || "",
+                                    }))
+                                    : [],
                             });
                         } else {
                             handlerApp.showError(t("articleForm.loadError"));
@@ -100,6 +124,12 @@ const ArticleFormScreen = () => {
                 topic_id: Number(formData.topic_id),
                 article_description: (formData.article_description || "").trim(),
                 article: formData.article.trim(),
+                coauthors: formData.coauthors.map((coauthor) => ({
+                    ...(coauthor.coauthor_id ? { coauthor_id: coauthor.coauthor_id } : {}),
+                    coauthor_fullname: coauthor.coauthor_fullname.trim(),
+                    coauthor_email: coauthor.coauthor_email.trim(),
+                    coauthor_collage: (coauthor.coauthor_collage || "").trim(),
+                })),
                 ...(!isEdit ? { article_date: new Date().toISOString().split("T")[0] } : {}),
                 ...(articleAttachedUrl ? { article_attached_url: articleAttachedUrl } : {}),
             };
@@ -198,6 +228,100 @@ const ArticleFormScreen = () => {
                                     </a>
                                 </div>
                             )}
+
+                            <div className="border rounded p-3 mb-3">
+                                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                    <div>
+                                        <h5 className="mb-0">{t("coauthors.title")}</h5>
+                                        <small className="text-muted">
+                                            {t("coauthors.counter", { current: coauthorFields.length, max: MAX_COAUTHORS })}
+                                        </small>
+                                    </div>
+                                    <ButtonSecondary
+                                        className="btn-sm"
+                                        disabled={coauthorFields.length >= MAX_COAUTHORS}
+                                        onClick={() => appendCoauthor({ coauthor_fullname: "", coauthor_email: "", coauthor_collage: "" })}
+                                    >
+                                        <i className="bi bi-plus-lg me-1" />{t("coauthors.add")}
+                                    </ButtonSecondary>
+                                </div>
+
+                                {coauthorFields.length === 0 && (
+                                    <p className="text-muted small mb-0">{t("coauthors.empty", { max: MAX_COAUTHORS })}</p>
+                                )}
+                                {coauthorFields.length >= MAX_COAUTHORS && (
+                                    <p className="text-warning small mb-2">{t("coauthors.maxReached", { max: MAX_COAUTHORS })}</p>
+                                )}
+
+                                {coauthorFields.map((field, index) => (
+                                    <div key={field.id} className="border rounded p-3 mt-3 bg-light">
+                                        <div className="d-flex align-items-center justify-content-between mb-2">
+                                            <strong className="small">{t("coauthors.itemTitle", { number: index + 1 })}</strong>
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-danger btn-sm"
+                                                onClick={() => removeCoauthor(index)}
+                                                title={t("coauthors.remove")}
+                                                aria-label={t("coauthors.remove")}
+                                            >
+                                                <i className="bi bi-trash" />
+                                            </button>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-md-4">
+                                                <InputText
+                                                    control={control}
+                                                    label={t("coauthors.fullnameLabel")}
+                                                    name={`coauthors.${index}.coauthor_fullname`}
+                                                    errors={errors.coauthors?.[index]?.coauthor_fullname}
+                                                    required={true}
+                                                    rules={{
+                                                        validate: (value) => {
+                                                            if (String(value || "").trim() === "") return t("validation.required");
+                                                            return validateMaxLength(value, 150);
+                                                        },
+                                                    }}
+                                                    placeholder={t("coauthors.fullnamePlaceholder")}
+                                                />
+                                            </div>
+                                            <div className="col-md-4">
+                                                <InputEmail
+                                                    control={control}
+                                                    label={t("coauthors.emailLabel")}
+                                                    name={`coauthors.${index}.coauthor_email`}
+                                                    errors={errors.coauthors?.[index]?.coauthor_email}
+                                                    required={true}
+                                                    rules={{
+                                                        validate: (value) => {
+                                                            const email = String(value || "").trim().toLowerCase();
+                                                            if (email.length > 120) return t("coauthors.maxLength", { length: 120 });
+                                                            if (authorEmail && email === authorEmail) return t("coauthors.sameAsAuthor");
+                                                            const repeated = getValues("coauthors").some(
+                                                                (other, otherIndex) =>
+                                                                    otherIndex !== index &&
+                                                                    String(other.coauthor_email || "").trim().toLowerCase() === email
+                                                            );
+                                                            return repeated ? t("coauthors.duplicateEmail") : true;
+                                                        },
+                                                    }}
+                                                    placeholder={t("coauthors.emailPlaceholder")}
+                                                />
+                                            </div>
+                                            <div className="col-md-4">
+                                                <InputText
+                                                    control={control}
+                                                    label={t("coauthors.collageLabel")}
+                                                    name={`coauthors.${index}.coauthor_collage`}
+                                                    errors={errors.coauthors?.[index]?.coauthor_collage}
+                                                    required={false}
+                                                    rules={{ validate: (value) => validateMaxLength(value, 200) }}
+                                                    placeholder={t("coauthors.collagePlaceholder")}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
 
                             <InputPdf
                                 name="pdfFile"

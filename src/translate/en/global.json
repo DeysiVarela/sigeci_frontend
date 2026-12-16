@@ -1,4 +1,22 @@
 {
+    "coauthors": {
+        "title": "Co-authors",
+        "counter": "{{current}} of {{max}}",
+        "add": "Add co-author",
+        "remove": "Remove co-author",
+        "empty": "This article has no co-authors. You can add up to {{max}}.",
+        "maxReached": "You reached the maximum of {{max}} co-authors.",
+        "itemTitle": "Co-author {{number}}",
+        "fullnameLabel": "Full name",
+        "fullnamePlaceholder": "First and last name",
+        "emailLabel": "Email",
+        "emailPlaceholder": "email@example.com",
+        "collageLabel": "Institution (optional)",
+        "collagePlaceholder": "University or institution",
+        "duplicateEmail": "This email is already in the co-author list",
+        "sameAsAuthor": "The main author cannot be a co-author",
+        "maxLength": "Cannot exceed {{length}} characters"
+    },
     "tablePagination": {
         "rowsPerPage": "Rows per page:",
         "of": "of",
@@ -594,7 +612,6 @@
         "newArticle": "New article",
         "empty": "No articles found.",
         "loadError": "The articles could not be loaded.",
-        
         "table": {
             "title": "Article Title",
             "topic": "Topic",

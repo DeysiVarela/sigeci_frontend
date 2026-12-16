@@ -1,4 +1,22 @@
 {
+    "coauthors": {
+        "title": "Coautores",
+        "counter": "{{current}} de {{max}}",
+        "add": "Agregar coautor",
+        "remove": "Quitar coautor",
+        "empty": "Este artículo no tiene coautores. Puedes agregar hasta {{max}}.",
+        "maxReached": "Alcanzaste el máximo de {{max}} coautores.",
+        "itemTitle": "Coautor {{number}}",
+        "fullnameLabel": "Nombre completo",
+        "fullnamePlaceholder": "Nombre y apellidos",
+        "emailLabel": "Correo electrónico",
+        "emailPlaceholder": "correo@ejemplo.com",
+        "collageLabel": "Institución (opcional)",
+        "collagePlaceholder": "Universidad o institución",
+        "duplicateEmail": "Este correo ya está en la lista de coautores",
+        "sameAsAuthor": "El autor principal no puede ser coautor",
+        "maxLength": "No puede superar {{length}} caracteres"
+    },
     "tablePagination": {
         "rowsPerPage": "Filas por página:",
         "of": "de",
@@ -594,7 +612,6 @@
         "newArticle": "Nuevo artículo",
         "empty": "No hay artículos registrados.",
         "loadError": "No se pudieron cargar los artículos.",
-        
         "table": {
             "title": "Título del artículo",
             "topic": "Tópico",
