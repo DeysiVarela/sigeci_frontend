@@ -1,10 +1,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Chart from "react-apexcharts";
+import { useTranslation } from "react-i18next";
+import i18n from "../../config/i18n";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 
 const AuthorDashboardSection = () => {
+    const { t, i18n: i18nInstance } = useTranslation();
     const api = useFetch();
     const handlerApp = HandlerApp();
 
@@ -19,12 +22,12 @@ const AuthorDashboardSection = () => {
                     setDashboardData(res.data);
                 } else {
                     setDashboardData(null);
-                    if (res?.message) handlerApp.showError(res.message);
+                    if (res?.message) handlerApp.showError(i18n.t("dashboardScreen.loadError"));
                 }
             })
-            .catch((err) => {
+            .catch(() => {
                 setDashboardData(null);
-                handlerApp.showError(err.message);
+                handlerApp.showError();
             })
             .finally(() => {
                 handlerApp.setLoader(false);
@@ -67,11 +70,11 @@ const AuthorDashboardSection = () => {
             forceNiceScale: true,
             labels: { formatter: value => Math.round(value) },
         },
-        noData: { text: "Sin postulaciones registradas" },
-    }), [byMonth]);
+        noData: { text: t("dashboardScreen.author.chartNoMonthly") },
+    }), [byMonth, t]);
 
     const monthlySeries = [{
-        name: "Postulaciones",
+        name: t("dashboardScreen.author.seriesApplications"),
         data: byMonth.map(item => Number(item.total) || 0),
     }];
 
@@ -94,7 +97,7 @@ const AuthorDashboardSection = () => {
             width: 2,
         },
         noData: {
-            text: "Aún no tienes postulaciones por línea temática",
+            text: t("dashboardScreen.author.chartNoTopic"),
         },
         responsive: [{
             breakpoint: 576,
@@ -103,7 +106,7 @@ const AuthorDashboardSection = () => {
                 legend: { position: "bottom" },
             },
         }],
-    }), [byTopic]);
+    }), [byTopic, t]);
 
     const topicSeries = byTopic.map(
         item => Number(item.total_applications) || 0
@@ -114,9 +117,9 @@ const AuthorDashboardSection = () => {
         <div className="row">
             <div className="col-12 mb-3 d-flex justify-content-between align-items-center">
                 <div>
-                    <h4 className="mb-1">Resumen de actividad</h4>
+                    <h4 className="mb-1">{t("dashboardScreen.author.title")}</h4>
                     <p className="text-secondary mb-0">
-                        Consulta tus artículos y postulaciones.
+                        {t("dashboardScreen.author.subtitle")}
                     </p>
                 </div>
                 <button
@@ -124,7 +127,7 @@ const AuthorDashboardSection = () => {
                     onClick={loadAuthorData}
                 >
                     <i className="bi bi-arrow-clockwise me-1"></i>
-                    Actualizar
+                    {t("dashboardScreen.refresh")}
                 </button>
             </div>
 
@@ -132,7 +135,7 @@ const AuthorDashboardSection = () => {
                 <div className="small-box text-bg-primary">
                     <div className="inner">
                         <h3>{summary.published_articles}</h3>
-                        <p>Artículos publicados</p>
+                        <p>{t("dashboardScreen.author.published")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-file-earmark-check"></i>
@@ -144,7 +147,7 @@ const AuthorDashboardSection = () => {
                 <div className="small-box text-bg-success">
                     <div className="inner">
                         <h3>{summary.total_applications}</h3>
-                        <p>Postulaciones realizadas</p>
+                        <p>{t("dashboardScreen.author.applications")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-send"></i>
@@ -157,7 +160,7 @@ const AuthorDashboardSection = () => {
                 <div className="small-box text-bg-info">
                     <div className="inner">
                         <h3>{summary.approved_articles}</h3>
-                        <p>Artículos aprobados</p>
+                        <p>{t("dashboardScreen.author.approved")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-check-circle"></i>
@@ -169,7 +172,7 @@ const AuthorDashboardSection = () => {
                 <div className="small-box text-bg-danger">
                     <div className="inner">
                         <h3>{summary.rejected_articles}</h3>
-                        <p>Artículos rechazados</p>
+                        <p>{t("dashboardScreen.author.rejected")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-x-circle"></i>
@@ -181,7 +184,7 @@ const AuthorDashboardSection = () => {
                 <div className="small-box text-bg-warning">
                     <div className="inner">
                         <h3>{summary.assigned_articles}</h3>
-                        <p>Artículos asignados a jurados</p>
+                        <p>{t("dashboardScreen.author.assigned")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-clipboard-check"></i>
@@ -193,12 +196,13 @@ const AuthorDashboardSection = () => {
                 <div className="card h-100">
                     <div className="card-header">
                         <h3 className="card-title">
-                            Postulaciones por mes
+                            {t("dashboardScreen.author.monthlyTitle")}
                         </h3>
                     </div>
                     <div className="card-body">
                         {byMonth.length > 0 ? (
                             <Chart
+                                key={i18nInstance.language}
                                 options={monthlyOptions}
                                 series={monthlySeries}
                                 type="bar"
@@ -207,9 +211,9 @@ const AuthorDashboardSection = () => {
                         ) : (
                             <div className="d-flex flex-column justify-content-center align-items-center text-secondary py-5">
                                 <i className="bi bi-bar-chart-line fs-1 mb-3"></i>
-                                <h6>No hay actividad mensual</h6>
+                                <h6>{t("dashboardScreen.author.noMonthlyTitle")}</h6>
                                 <p className="small mb-0">
-                                    Tus postulaciones aparecerán aquí cuando registres alguna.
+                                    {t("dashboardScreen.author.noMonthlyHint")}
                                 </p>
                             </div>
                         )}
@@ -221,12 +225,13 @@ const AuthorDashboardSection = () => {
                 <div className="card h-100">
                     <div className="card-header">
                         <h3 className="card-title">
-                            Postulaciones por línea temática
+                            {t("dashboardScreen.author.topicTitle")}
                         </h3>
                     </div>
                     <div className="card-body">
                         {topicSeries.length > 0 && topicSeries.some(value => value > 0) ? (
                             <Chart
+                                key={i18nInstance.language}
                                 options={topicOptions}
                                 series={topicSeries}
                                 type="donut"
@@ -235,9 +240,9 @@ const AuthorDashboardSection = () => {
                         ) : (
                             <div className="d-flex flex-column justify-content-center align-items-center text-secondary py-5">
                                 <i className="bi bi-pie-chart fs-1 mb-3"></i>
-                                <h6>No hay postulaciones por temática</h6>
+                                <h6>{t("dashboardScreen.author.noTopicTitle")}</h6>
                                 <p className="small mb-0">
-                                    Aquí verás la distribución de tus postulaciones por línea temática.
+                                    {t("dashboardScreen.author.noTopicHint")}
                                 </p>
                             </div>
                         )}

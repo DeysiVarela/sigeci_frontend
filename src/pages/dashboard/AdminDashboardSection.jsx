@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Chart from "react-apexcharts";
+import { useTranslation } from "react-i18next";
+import i18n from "../../config/i18n";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 
 const AdminDashboardSection = () => {
+    const { t, i18n: i18nInstance } = useTranslation();
     const api = useFetch();
     const handlerApp = HandlerApp();
 
@@ -18,12 +21,12 @@ const AdminDashboardSection = () => {
                     setDashboardData(res.data);
                 } else {
                     setDashboardData(null);
-                    if (res?.message) handlerApp.showError(res.message);
+                    if (res?.message) handlerApp.showError(i18n.t("dashboardScreen.loadError"));
                 }
             })
-            .catch((err) => {
+            .catch(() => {
                 setDashboardData(null);
-                handlerApp.showError(err.message);
+                handlerApp.showError();
             })
             .finally(() => {
                 handlerApp.setLoader(false);
@@ -51,7 +54,7 @@ const AdminDashboardSection = () => {
             id: "admin-articles-status",
             type: "donut",
         },
-        labels: ["Aprobados", "Rechazados"],
+        labels: [t("dashboardScreen.admin.labelApproved"), t("dashboardScreen.admin.labelRejected")],
         legend: {
             position: "bottom",
         },
@@ -59,9 +62,9 @@ const AdminDashboardSection = () => {
             enabled: true,
         },
         noData: {
-            text: "Sin artículos registrados",
+            text: t("dashboardScreen.admin.noArticles"),
         },
-    }), []);
+    }), [t]);
 
     const statusSeries = [
         Number(summary.approved_articles) || 0,
@@ -92,12 +95,12 @@ const AdminDashboardSection = () => {
             },
         },
         noData: {
-            text: "Sin artículos por línea temática",
+            text: t("dashboardScreen.admin.noTopicArticles"),
         },
-    }), [byTopic]);
+    }), [byTopic, t]);
 
     const topicSeries = [{
-        name: "Artículos",
+        name: t("dashboardScreen.admin.seriesArticles"),
         data: byTopic.map(item => Number(item.total_articles) || 0),
     }];
 
@@ -105,9 +108,9 @@ const AdminDashboardSection = () => {
         <div className="row">
             <div className="col-12 mb-3 d-flex justify-content-between align-items-center">
                 <div>
-                    <h4 className="mb-1">Panel de administración</h4>
+                    <h4 className="mb-1">{t("dashboardScreen.admin.title")}</h4>
                     <p className="text-secondary mb-0">
-                        Resumen general de la gestión de artículos y usuarios.
+                        {t("dashboardScreen.admin.subtitle")}
                     </p>
                 </div>
 
@@ -116,7 +119,7 @@ const AdminDashboardSection = () => {
                     onClick={loadAdminData}
                 >
                     <i className="bi bi-arrow-clockwise me-1"></i>
-                    Actualizar
+                    {t("dashboardScreen.refresh")}
                 </button>
             </div>
 
@@ -124,7 +127,7 @@ const AdminDashboardSection = () => {
                 <div className="small-box text-bg-primary">
                     <div className="inner">
                         <h3>{summary.total_articles}</h3>
-                        <p>Artículos totales</p>
+                        <p>{t("dashboardScreen.admin.totalArticles")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-file-earmark-text"></i>
@@ -136,7 +139,7 @@ const AdminDashboardSection = () => {
                 <div className="small-box text-bg-success">
                     <div className="inner">
                         <h3>{summary.total_authors}</h3>
-                        <p>Autores registrados</p>
+                        <p>{t("dashboardScreen.admin.authors")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-people"></i>
@@ -148,7 +151,7 @@ const AdminDashboardSection = () => {
                 <div className="small-box text-bg-info">
                     <div className="inner">
                         <h3>{summary.total_reviewers}</h3>
-                        <p>Jurados registrados</p>
+                        <p>{t("dashboardScreen.admin.reviewers")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-person-check"></i>
@@ -160,7 +163,7 @@ const AdminDashboardSection = () => {
                 <div className="small-box text-bg-success">
                     <div className="inner">
                         <h3>{summary.approved_articles}</h3>
-                        <p>Artículos aprobados</p>
+                        <p>{t("dashboardScreen.admin.approved")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-check-circle"></i>
@@ -172,7 +175,7 @@ const AdminDashboardSection = () => {
                 <div className="small-box text-bg-danger">
                     <div className="inner">
                         <h3>{summary.rejected_articles}</h3>
-                        <p>Artículos rechazados</p>
+                        <p>{t("dashboardScreen.admin.rejected")}</p>
                     </div>
                     <div className="small-box-icon">
                         <i className="bi bi-x-circle"></i>
@@ -184,11 +187,12 @@ const AdminDashboardSection = () => {
                 <div className="card h-100">
                     <div className="card-header">
                         <h3 className="card-title">
-                            Artículos aprobados vs rechazados
+                            {t("dashboardScreen.admin.chartStatusTitle")}
                         </h3>
                     </div>
                     <div className="card-body">
                         <Chart
+                            key={i18nInstance.language}
                             options={statusOptions}
                             series={statusSeries}
                             type="donut"
@@ -202,11 +206,12 @@ const AdminDashboardSection = () => {
                 <div className="card h-100">
                     <div className="card-header">
                         <h3 className="card-title">
-                            Artículos por línea temática
+                            {t("dashboardScreen.admin.chartTopicTitle")}
                         </h3>
                     </div>
                     <div className="card-body">
                         <Chart
+                            key={i18nInstance.language}
                             options={topicOptions}
                             series={topicSeries}
                             type="bar"

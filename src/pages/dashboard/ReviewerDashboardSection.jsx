@@ -1,23 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import Chart from "react-apexcharts";
+import { Trans, useTranslation } from "react-i18next";
 import DataTable from "react-data-table-component";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
+import i18n from "../../config/i18n";
 
 // IN_REVIEW es el estado inicial de una asignación: sigue pendiente para el jurado
 const isPendingStatus = (s) => ["PENDING", "IN_REVIEW"].includes((s || "PENDING").toUpperCase());
 
 const STATUS_BADGE = {
-    PENDING: { label: "Pendiente", className: "bg-warning text-dark" },
-    IN_REVIEW: { label: "En revisión", className: "bg-info text-dark" },
-    APPROVED: { label: "Aprobado", className: "bg-success text-white" },
-    APROBADO: { label: "Aprobado", className: "bg-success text-white" },
-    REJECTED: { label: "Rechazado", className: "bg-danger text-white" },
-    RECHAZADO: { label: "Rechazado", className: "bg-danger text-white" },
+    PENDING: "bg-warning text-dark",
+    IN_REVIEW: "bg-info text-dark",
+    APPROVED: "bg-success text-white",
+    APROBADO: "bg-success text-white",
+    REJECTED: "bg-danger text-white",
+    RECHAZADO: "bg-danger text-white",
+};
+
+// El backend envía el mes como "YYYY-MM"; la etiqueta se arma aquí para que respete el idioma.
+const formatMonth = (t, yearMonth) => {
+    const [year, month] = String(yearMonth).split("-");
+    return `${t(`dashboardScreen.months.${Number(month)}`)} ${year}`;
 };
 
 const ReviewerDashboardSection = () => {
+    const { t, i18n: i18nInstance } = useTranslation();
     const api = useFetch();
     const handlerApp = HandlerApp();
     const navigate = useNavigate();
@@ -34,12 +43,12 @@ const ReviewerDashboardSection = () => {
                     setDashboardData(res.data);
                 } else {
                     setDashboardData(null);
-                    if (res?.message) handlerApp.showError(res.message);
+                    if (res?.message) handlerApp.showError(i18n.t("dashboardScreen.loadError"));
                 }
             })
-            .catch((err) => {
+            .catch(() => {
                 setDashboardData(null);
-                handlerApp.showError(err.message);
+                handlerApp.showError();
             })
             .finally(() => {
                 handlerApp.setLoader(false);
@@ -86,7 +95,7 @@ const ReviewerDashboardSection = () => {
                 enabled: true,
             },
             xaxis: {
-                categories: byMonth.map((m) => m.label),
+                categories: byMonth.map((m) => formatMonth(t, m.month)),
                 labels: { style: { fontSize: "12px" } },
             },
             yaxis: {
@@ -102,21 +111,21 @@ const ReviewerDashboardSection = () => {
             },
             tooltip: {
                 y: {
-                    formatter: (val) => `${val} artículo(s)`,
+                    formatter: (val) => t("dashboardScreen.reviewer.tooltipArticles", { value: val }),
                 },
             },
         }),
-        [byMonth]
+        [byMonth, t]
     );
 
     const monthlyChartSeries = useMemo(
         () => [
             {
-                name: "Artículos asignados",
+                name: t("dashboardScreen.reviewer.seriesAssigned"),
                 data: byMonth.map((m) => m.assigned),
             },
         ],
-        [byMonth]
+        [byMonth, t]
     );
 
     const filteredAssignments = useMemo(() => {
@@ -146,7 +155,7 @@ const ReviewerDashboardSection = () => {
             cell: (row) => `#${row.article_id}`,
         },
         {
-            name: "Artículo Asignado",
+            name: t("dashboardScreen.reviewer.colArticle"),
             selector: (row) => row.article_subject,
             sortable: true,
             grow: 2.5,
@@ -160,13 +169,13 @@ const ReviewerDashboardSection = () => {
                         {row.article_subject}
                     </Link>
                     <small className="text-muted d-block text-truncate" title={row.article_description || ""}>
-                        {row.article_description || "Sin resumen disponible"}
+                        {row.article_description || t("dashboardScreen.reviewer.noSummary")}
                     </small>
                 </div>
             ),
         },
         {
-            name: "Tópico",
+            name: t("dashboardScreen.reviewer.colTopic"),
             selector: (row) => row.topic_subject,
             sortable: true,
             grow: 1.4,
@@ -177,7 +186,7 @@ const ReviewerDashboardSection = () => {
             ),
         },
         {
-            name: "Autor",
+            name: t("dashboardScreen.reviewer.colAuthor"),
             selector: (row) => row.author_name,
             sortable: true,
             grow: 1.2,
@@ -188,19 +197,19 @@ const ReviewerDashboardSection = () => {
             ),
         },
         {
-            name: "Fecha Límite",
+            name: t("dashboardScreen.reviewer.colDeadline"),
             selector: (row) => row.evaluation_deadline || "9999-12-31",
             sortable: true,
             grow: 1.3,
             cell: (row) => {
                 if (!row.evaluation_deadline) {
-                    return <span className="text-muted small">Sin fecha límite</span>;
+                    return <span className="text-muted small">{t("dashboardScreen.reviewer.noDeadline")}</span>;
                 }
                 if (row.is_overdue) {
                     return (
                         <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
                             <i className="bi bi-exclamation-circle-fill me-1"></i>
-                            {row.evaluation_deadline} (Vencido)
+                            {row.evaluation_deadline} {t("dashboardScreen.reviewer.overdueTag")}
                         </span>
                     );
                 }
@@ -221,19 +230,19 @@ const ReviewerDashboardSection = () => {
             },
         },
         {
-            name: "Estado",
+            name: t("dashboardScreen.reviewer.colStatus"),
             selector: (row) => row.status,
             sortable: true,
             center: true,
             grow: 1,
             cell: (row) => {
                 const norm = (row.status || "PENDING").toUpperCase();
-                const cfg = STATUS_BADGE[norm] || { label: norm, className: "bg-secondary text-white" };
-                return <span className={`badge ${cfg.className}`}>{cfg.label}</span>;
+                const badgeClass = STATUS_BADGE[norm] || "bg-secondary text-white";
+                return <span className={`badge ${badgeClass}`}>{t(`dashboardScreen.status.${norm}`, { defaultValue: norm })}</span>;
             },
         },
         {
-            name: "Acciones",
+            name: t("dashboardScreen.reviewer.colActions"),
             ignoreRowClick: true,
             center: true,
             grow: 1.1,
@@ -242,7 +251,7 @@ const ReviewerDashboardSection = () => {
                     <button
                         type="button"
                         className="btn-table-action btn-table-view"
-                        title="Ver detalle del artículo"
+                        title={t("dashboardScreen.reviewer.viewDetail")}
                         onClick={() => navigate(`/article/${row.article_id}`)}
                     >
                         <i className="bi bi-eye"></i>
@@ -253,7 +262,7 @@ const ReviewerDashboardSection = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn-table-action btn-table-edit"
-                            title="Abrir PDF del artículo"
+                            title={t("dashboardScreen.reviewer.openPdf")}
                         >
                             <i className="bi bi-file-earmark-pdf"></i>
                         </a>
@@ -271,7 +280,7 @@ const ReviewerDashboardSection = () => {
                     <div className="small-box text-bg-primary">
                         <div className="inner">
                             <h3>{summary.total_assigned}</h3>
-                            <p>Artículos Asignados ({summary.completion_rate}% avance)</p>
+                            <p>{t("dashboardScreen.reviewer.kpiAssigned", { rate: summary.completion_rate })}</p>
                         </div>
                         <i className="bi bi-journal-text small-box-icon" style={{ fontSize: "3.5rem", opacity: 0.25 }}></i>
                         <button
@@ -279,7 +288,7 @@ const ReviewerDashboardSection = () => {
                             onClick={() => setStatusFilter("ALL")}
                             className="small-box-footer btn btn-link text-white text-decoration-none w-100 text-center"
                         >
-                            Ver todos <i className="bi bi-arrow-right-circle"></i>
+                            {t("dashboardScreen.reviewer.viewAll")} <i className="bi bi-arrow-right-circle"></i>
                         </button>
                     </div>
                 </div>
@@ -288,7 +297,7 @@ const ReviewerDashboardSection = () => {
                     <div className="small-box text-bg-warning">
                         <div className="inner">
                             <h3>{summary.pending_count}</h3>
-                            <p>Pendientes por Evaluar</p>
+                            <p>{t("dashboardScreen.reviewer.kpiPending")}</p>
                         </div>
                         <i className="bi bi-hourglass-split small-box-icon" style={{ fontSize: "3.5rem", opacity: 0.25 }}></i>
                         <button
@@ -296,7 +305,7 @@ const ReviewerDashboardSection = () => {
                             onClick={() => setStatusFilter("PENDING")}
                             className="small-box-footer btn btn-link text-dark text-decoration-none w-100 text-center"
                         >
-                            Filtrar pendientes <i className="bi bi-arrow-right-circle"></i>
+                            {t("dashboardScreen.reviewer.filterPendingLink")} <i className="bi bi-arrow-right-circle"></i>
                         </button>
                     </div>
                 </div>
@@ -306,7 +315,7 @@ const ReviewerDashboardSection = () => {
                         <div className="inner">
                             <h3>{summary.completed_count}</h3>
                             <p>
-                                Evaluados ({summary.approved_count} aprob. / {summary.rejected_count} rech.)
+                                {t("dashboardScreen.reviewer.kpiCompleted", { approved: summary.approved_count, rejected: summary.rejected_count })}
                             </p>
                         </div>
                         <i className="bi bi-check2-circle small-box-icon" style={{ fontSize: "3.5rem", opacity: 0.25 }}></i>
@@ -315,7 +324,7 @@ const ReviewerDashboardSection = () => {
                             onClick={() => setStatusFilter("COMPLETED")}
                             className="small-box-footer btn btn-link text-white text-decoration-none w-100 text-center"
                         >
-                            Ver evaluados <i className="bi bi-arrow-right-circle"></i>
+                            {t("dashboardScreen.reviewer.viewCompleted")} <i className="bi bi-arrow-right-circle"></i>
                         </button>
                     </div>
                 </div>
@@ -324,7 +333,7 @@ const ReviewerDashboardSection = () => {
                     <div className="small-box text-bg-danger">
                         <div className="inner">
                             <h3>{summary.overdue_count}</h3>
-                            <p>Plazos Vencidos ({summary.due_soon_count} próximos)</p>
+                            <p>{t("dashboardScreen.reviewer.kpiOverdue", { soon: summary.due_soon_count })}</p>
                         </div>
                         <i className="bi bi-exclamation-octagon small-box-icon" style={{ fontSize: "3.5rem", opacity: 0.25 }}></i>
                         <button
@@ -332,7 +341,7 @@ const ReviewerDashboardSection = () => {
                             onClick={() => setStatusFilter("OVERDUE")}
                             className="small-box-footer btn btn-link text-white text-decoration-none w-100 text-center"
                         >
-                            Revisar vencidos <i className="bi bi-arrow-right-circle"></i>
+                            {t("dashboardScreen.reviewer.reviewOverdue")} <i className="bi bi-arrow-right-circle"></i>
                         </button>
                     </div>
                 </div>
@@ -345,14 +354,15 @@ const ReviewerDashboardSection = () => {
                         <div className="card-header bg-white d-flex justify-content-between align-items-center">
                             <h5 className="card-title mb-0 fw-bold">
                                 <i className="bi bi-graph-up text-primary me-2"></i>
-                                Artículos Asignados por Mes
+                                {t("dashboardScreen.reviewer.monthlyTitle")}
                             </h5>
                             <span className="badge bg-light text-dark border">
-                                Últimos {byMonth.length} mes(es)
+                                {t("dashboardScreen.reviewer.lastMonths", { months: byMonth.length })}
                             </span>
                         </div>
                         <div className="card-body">
                             <Chart
+                                key={i18nInstance.language}
                                 options={monthlyChartOptions}
                                 series={monthlyChartSeries}
                                 type="line"
@@ -367,7 +377,7 @@ const ReviewerDashboardSection = () => {
                         <div className="card-header bg-primary text-white">
                             <h5 className="card-title mb-0">
                                 <i className="bi bi-speedometer2 me-2"></i>
-                                Progreso General del Jurado
+                                {t("dashboardScreen.reviewer.progressTitle")}
                             </h5>
                         </div>
                         <div className="card-body d-flex flex-column justify-content-between">
@@ -376,8 +386,11 @@ const ReviewerDashboardSection = () => {
                                     {summary.completion_rate}%
                                 </div>
                                 <p className="text-muted small mb-3">
-                                    Has dictaminado <strong>{summary.completed_count}</strong> de{" "}
-                                    <strong>{summary.total_assigned}</strong> artículos asignados.
+                                    <Trans
+                                        i18nKey="dashboardScreen.reviewer.progressText"
+                                        values={{ done: summary.completed_count, total: summary.total_assigned }}
+                                        components={{ strong: <strong /> }}
+                                    />
                                 </p>
                                 <div className="progress mb-3" style={{ height: "14px" }}>
                                     <div
@@ -392,7 +405,7 @@ const ReviewerDashboardSection = () => {
                                 className="btn btn-outline-primary btn-sm w-100"
                                 onClick={loadReviewerData}
                             >
-                                <i className="bi bi-arrow-clockwise me-1"></i>Actualizar métricas
+                                <i className="bi bi-arrow-clockwise me-1"></i>{t("dashboardScreen.reviewer.refreshMetrics")}
                             </button>
                         </div>
                     </div>
@@ -406,16 +419,16 @@ const ReviewerDashboardSection = () => {
                         <div className="card-header bg-white d-flex justify-content-between align-items-center">
                             <h5 className="card-title mb-0 fw-bold">
                                 <i className="bi bi-bar-chart-steps text-primary me-2"></i>
-                                Carga de Evaluación por Tópico
+                                {t("dashboardScreen.reviewer.topicLoadTitle")}
                             </h5>
                             <span className="badge bg-light text-dark border">
-                                {byTopic.length} tópico(s)
+                                {t("dashboardScreen.reviewer.topicsCount", { topics: byTopic.length })}
                             </span>
                         </div>
                         <div className="card-body">
                             {byTopic.length === 0 ? (
                                 <p className="text-muted small mb-0">
-                                    Aún no tienes artículos asignados en ninguna línea temática.
+                                    {t("dashboardScreen.reviewer.noTopics")}
                                 </p>
                             ) : (
                                 <div className="d-flex flex-column gap-3">
@@ -429,7 +442,7 @@ const ReviewerDashboardSection = () => {
                                                 <div className="d-flex justify-content-between small mb-1">
                                                     <span className="fw-semibold">{topic.topic_subject}</span>
                                                     <span className="text-muted">
-                                                        {topic.completed}/{topic.total} evaluados ({pct}%)
+                                                        {t("dashboardScreen.reviewer.topicProgress", { done: topic.completed, total: topic.total, pct })}
                                                     </span>
                                                 </div>
                                                 <div className="progress" style={{ height: "10px" }}>
@@ -457,16 +470,16 @@ const ReviewerDashboardSection = () => {
                 <div className="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <h5 className="card-title mb-0 fw-bold">
                         <i className="bi bi-list-check text-primary me-2"></i>
-                        Mis Artículos Asignados para Revisión
+                        {t("dashboardScreen.reviewer.tableTitle")}
                     </h5>
 
                     <div className="d-flex flex-wrap align-items-center gap-2">
                         <div className="btn-group btn-group-sm" role="group">
                             {[
-                                { key: "ALL", label: "Todos" },
-                                { key: "PENDING", label: "Pendientes" },
-                                { key: "COMPLETED", label: "Evaluados" },
-                                { key: "OVERDUE", label: "Vencidos" },
+                                { key: "ALL", label: t("dashboardScreen.reviewer.filterAll") },
+                                { key: "PENDING", label: t("dashboardScreen.reviewer.filterPending") },
+                                { key: "COMPLETED", label: t("dashboardScreen.reviewer.filterCompleted") },
+                                { key: "OVERDUE", label: t("dashboardScreen.reviewer.filterOverdue") },
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
@@ -485,7 +498,7 @@ const ReviewerDashboardSection = () => {
                             type="text"
                             className="form-control form-control-sm"
                             style={{ width: "230px" }}
-                            placeholder="Buscar artículo, tópico o autor..."
+                            placeholder={t("dashboardScreen.reviewer.searchPlaceholder")}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -501,10 +514,14 @@ const ReviewerDashboardSection = () => {
                         paginationRowsPerPageOptions={[10, 25, 50]}
                         responsive
                         highlightOnHover
+                        paginationComponentOptions={{
+                            rowsPerPageText: t("dashboardScreen.pagination.rowsPerPage"),
+                            rangeSeparatorText: t("dashboardScreen.pagination.of")
+                        }}
                         noDataComponent={
                             <div className="py-5 text-center text-muted">
                                 <i className="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                                <p className="mb-0">No hay artículos asignados bajo el filtro seleccionado.</p>
+                                <p className="mb-0">{t("dashboardScreen.reviewer.empty")}</p>
                             </div>
                         }
                     />

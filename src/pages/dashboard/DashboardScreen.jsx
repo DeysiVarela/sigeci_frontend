@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { AppContext } from "../../context/AppContext";
 import ReviewerDashboardSection from "./ReviewerDashboardSection";
 import AuthorDashboardSection from "./AuthorDashboardSection";
@@ -8,6 +9,7 @@ import AdminDashboardSection from "./AdminDashboardSection";
 const REVIEWER_PROFILES = ["ADMIN", "REVIEWER", "JURADO", "COMMITTEE", "COMITE"];
 
 const DashboardScreen = ({ defaultTab = null }) => {
+  const { t } = useTranslation();
   const { app } = useContext(AppContext);
 
 const profiles = Array.isArray(app?.profiles) ? app.profiles : [];
@@ -66,28 +68,28 @@ const profileName = String(activeProfile?.name || "")
             <div className="col-sm-6">
               <h1 className="mb-0 fs-3">
                 {effectiveTab === "reviewer"
-                  ? "Dashboard Jurado"
+                  ? t("dashboardScreen.titleReviewer")
                   : isAuthor
-                    ? "Dashboard Autor"
-                    : "Dashboard General"}
+                    ? t("dashboardScreen.titleAuthor")
+                    : t("dashboardScreen.titleGeneral")}
               </h1>
             </div>
             {canAccessReviewerDashboard && (
               <div className="col-sm-6 d-flex justify-content-sm-end mt-2 mt-sm-0">
-                <div className="btn-group btn-group-sm shadow-sm" role="group" aria-label="Tipo de Dashboard">
+                <div className="btn-group btn-group-sm shadow-sm" role="group" aria-label={t("dashboardScreen.tabsLabel")}>
                   <button
                     type="button"
                     className={`btn ${effectiveTab === "reviewer" ? "btn-primary" : "btn-outline-primary"}`}
                     onClick={() => setActiveTab("reviewer")}
                   >
-                    <i className="bi bi-award me-1"></i>Panel Jurado
+                    <i className="bi bi-award me-1"></i>{t("dashboardScreen.tabReviewer")}
                   </button>
                   <button
                     type="button"
                     className={`btn ${effectiveTab === "general" ? "btn-primary" : "btn-outline-primary"}`}
                     onClick={() => setActiveTab("general")}
                   >
-                    <i className="bi bi-grid-1x2 me-1"></i>Panel General
+                    <i className="bi bi-grid-1x2 me-1"></i>{t("dashboardScreen.tabGeneral")}
                   </button>
                 </div>
               </div>
@@ -224,10 +226,10 @@ const profileName = String(activeProfile?.name || "")
                 <div className="col-lg-7">
                   <div className="card mb-4">
                     <div className="card-header">
-                      <h3 className="card-title">Resumen de Actividad</h3>
+                      <h3 className="card-title">{t("dashboardScreen.activityTitle")}</h3>
                     </div>
                     <div className="card-body">
-                      <p className="text-secondary">Bienvenido al panel principal de administración.</p>
+                      <p className="text-secondary">{t("dashboardScreen.welcome")}</p>
                     </div>
                   </div>
                 </div>
@@ -235,10 +237,10 @@ const profileName = String(activeProfile?.name || "")
                 <div className="col-lg-5">
                   <div className="card text-white bg-primary bg-gradient border-primary mb-4">
                     <div className="card-header border-0">
-                      <h3 className="card-title">Información del Sistema</h3>
+                      <h3 className="card-title">{t("dashboardScreen.systemInfo")}</h3>
                     </div>
                     <div className="card-body">
-                      <p>Estado del sistema: En línea</p>
+                      <p>{t("dashboardScreen.systemStatus")}</p>
                     </div>
                   </div>
                 </div>
