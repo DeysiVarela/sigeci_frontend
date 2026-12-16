@@ -1,4 +1,13 @@
 {
+    "articleDeactivate": {
+        "button": "Deshabilitar artículo",
+        "title": "¿Deshabilitar este artículo?",
+        "warning": "El artículo dejará de aparecer en las consultas y en la agenda. Esta acción no se puede deshacer.",
+        "confirm": "Sí, deshabilitar",
+        "cancel": "Cancelar",
+        "success": "Artículo deshabilitado correctamente.",
+        "error": "No se pudo deshabilitar el artículo."
+    },
     "articleDetail": {
         "back": "Volver",
         "backToList": "Volver al Listado",
