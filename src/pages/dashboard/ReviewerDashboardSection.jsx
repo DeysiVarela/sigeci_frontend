@@ -517,8 +517,17 @@ const ReviewerDashboardSection = () => {
                         responsive
                         highlightOnHover
                         paginationComponentOptions={{
-                            rowsPerPageText: t("dashboardScreen.pagination.rowsPerPage"),
-                            rangeSeparatorText: t("dashboardScreen.pagination.of")
+                            rowsPerPageText: t("tablePagination.rowsPerPage"),
+                            rangeSeparatorText: t("tablePagination.of")
+                        }}
+                        localization={{
+                            pagination: {
+                                navigationAriaLabel: t("tablePagination.navigation"),
+                                firstPageAriaLabel: t("tablePagination.first"),
+                                previousPageAriaLabel: t("tablePagination.previous"),
+                                nextPageAriaLabel: t("tablePagination.next"),
+                                lastPageAriaLabel: t("tablePagination.last")
+                            }
                         }}
                         noDataComponent={
                             <div className="py-5 text-center text-muted">
