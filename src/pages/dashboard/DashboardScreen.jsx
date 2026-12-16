@@ -101,7 +101,7 @@ const profileName = String(activeProfile?.name || "")
         <div className="container-fluid">
           {effectiveTab === "reviewer" ? (
             <ReviewerDashboardSection />
-          ) : isAdmin ? (
+          ) : isAdmin && app?.permissions?.["home"]?.includes("view") ? (
             <AdminDashboardSection />
           ) : isAuthor && app?.permissions?.["home"]?.includes("view") ? (
             <AuthorDashboardSection />
