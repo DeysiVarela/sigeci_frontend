@@ -1,11 +1,12 @@
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { uploadFile } from "../../utils/uploadFiles";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import Card from "../../components/cards/Card";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 import InputPdf from "../../components/inputs/InputPdf";
 import InputText from "../../components/inputs/InputText";
 import InputSelect from "../../components/inputs/InputSelect";
@@ -22,6 +23,10 @@ const ArticleFormScreen = () => {
     const api = useFetch();
 
     const [topics, setTopics] = useState([]);
+    const topicOptions = useMemo(
+        () => topics.map((option) => ({ ...option, label: topicName(t, option.label) })),
+        [topics, t]
+    );
     const [currentArticle, setCurrentArticle] = useState(null);
 
     const {
@@ -149,7 +154,7 @@ const ArticleFormScreen = () => {
                                         control={control}
                                         label={t("articleForm.topicLabel")}
                                         name="topic_id"
-                                        options={topics}
+                                        options={topicOptions}
                                         errors={errors.topic_id}
                                         required={true}
                                         placeholder={t("articleForm.topicPlaceholder")}

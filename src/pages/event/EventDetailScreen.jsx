@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName, topicDescription } from "../../utils/topicLabel";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 import Card from "../../components/cards/Card";
@@ -44,6 +45,10 @@ const EventDetailScreen = () => {
     const [eventData, setEventData] = useState(null);
     const [notFound, setNotFound] = useState(false);
     const [allTopics, setAllTopics] = useState([]);
+    const topicOptions = useMemo(
+        () => allTopics.map((option) => ({ ...option, label: topicName(t, option.label) })),
+        [allTopics, t]
+    );
 
     const [orderedTopics, setOrderedTopics] = useState([]);
     const [topicsDirty, setTopicsDirty] = useState(false);
@@ -397,7 +402,7 @@ const EventDetailScreen = () => {
                                                     </span>
                                                     <div className="text-truncate">
                                                         <div className="fw-semibold text-truncate">
-                                                            {topic.topic_subject}
+                                                            {topicName(t, topic.topic_subject)}
                                                         </div>
                                                         <small
                                                             className={
@@ -477,7 +482,7 @@ const EventDetailScreen = () => {
                     <Card
                         title={
                             activeTopic
-                                ? t("eventScreen.detail.topicDetailTitle", { name: activeTopic.topic_subject })
+                                ? t("eventScreen.detail.topicDetailTitle", { name: topicName(t, activeTopic.topic_subject) })
                                 : t("eventScreen.detail.topicDetailEmptyTitle")
                         }
                         outline
@@ -495,7 +500,7 @@ const EventDetailScreen = () => {
                                 <div className="mb-3 pb-3 border-bottom">
                                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                         <h5 className="fw-bold text-primary mb-0">
-                                            {activeTopic.topic_subject}
+                                            {topicName(t, activeTopic.topic_subject)}
                                         </h5>
                                         <span className="badge bg-light text-dark border">
                                             <i className="bi bi-clock me-1 text-primary"></i>
@@ -506,7 +511,7 @@ const EventDetailScreen = () => {
                                         </span>
                                     </div>
                                     <p className="text-muted small mb-0">
-                                        {activeTopic.topic_description || t("eventScreen.detail.noTopicDescription")}
+                                        {topicDescription(t, activeTopic.topic_description) || t("eventScreen.detail.noTopicDescription")}
                                     </p>
                                 </div>
 
@@ -665,10 +670,10 @@ const EventDetailScreen = () => {
                                                 </span>
                                             </td>
                                             <td className="fw-semibold">
-                                                {slot.topic_subject || t("eventScreen.detail.noTopic")}
+                                                {topicName(t, slot.topic_subject) || t("eventScreen.detail.noTopic")}
                                             </td>
                                             <td className="text-muted small">
-                                                {slot.topic_description || "—"}
+                                                {topicDescription(t, slot.topic_description) || "—"}
                                             </td>
                                             {(canUpdate || canDelete) && (
                                                 <td className="text-center">
@@ -715,7 +720,7 @@ const EventDetailScreen = () => {
                     setScheduleModalOpen(false);
                     setEditingSchedule(null);
                 }}
-                topics={allTopics}
+                topics={topicOptions}
                 initialSchedule={editingSchedule}
                 onSubmitSchedule={handleSaveSchedule}
             />
@@ -748,7 +753,7 @@ const EventDetailScreen = () => {
                         <p className="text-muted mb-0">
                             {t("eventScreen.detail.deleteSlotModal.questionPrefix")}{" "}
                             <strong>{deletingSchedule.schedule_hour_short}</strong> (
-                            <strong>{deletingSchedule.topic_subject || t("eventScreen.detail.noTopic")}</strong>)?
+                            <strong>{topicName(t, deletingSchedule.topic_subject) || t("eventScreen.detail.noTopic")}</strong>)?
                         </p>
                     </div>
                 )}

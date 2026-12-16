@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Card from "../../components/cards/Card";
 import Badge from "../../components/badges/Badge";
 import HandlerApp from "../../utils/HandlerApp";
+import { topicName } from "../../utils/topicLabel";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import { useFetch } from "../../hooks/useFetch";
@@ -190,7 +191,7 @@ const UserViewScreen = () => {
                                                     </Link>
                                                     {article.topic_name && (
                                                         <small className="text-muted d-block">
-                                                            {t("userScreen.view.articleTopic")} {article.topic_name}
+                                                            {t("userScreen.view.articleTopic")} {topicName(t, article.topic_name)}
                                                         </small>
                                                     )}
                                                 </div>
