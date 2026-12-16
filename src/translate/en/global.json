@@ -1,5 +1,42 @@
 {
-        "auth": {
+    "view": "View",
+    "articleForm": {
+        "back": "Back",
+        "createTitle": "Create Article",
+        "editTitle": "Edit Article #{{id}}",
+        "titleLabel": "Article Title",
+        "titlePlaceholder": "Enter the article title",
+        "topicLabel": "Topic",
+        "topicPlaceholder": "Select a topic",
+        "descriptionLabel": "Description / Abstract",
+        "descriptionPlaceholder": "Short description or abstract of the article",
+        "contentLabel": "Article Content",
+        "contentPlaceholder": "Enter the main content of the article",
+        "currentPdf": "Current PDF (v{{version}}):",
+        "viewCurrentPdf": "View current document",
+        "pdfLabel": "PDF Document",
+        "pdfReplaceLabel": "Replace PDF Document (optional)",
+        "cancel": "Cancel",
+        "saveCreate": "Save Article",
+        "saveEdit": "Save Changes",
+        "topicsLoadError": "The topics could not be loaded.",
+        "loadError": "The article could not be loaded.",
+        "createSuccess": "Article created successfully.",
+        "updateSuccess": "Article updated successfully.",
+        "saveError": "The article could not be saved. Check the data and try again."
+    },
+    "articleView": {
+        "back": "Back",
+        "backToList": "Back to List",
+        "edit": "Edit Article",
+        "notFound": "No article was found with the identifier <strong>#{{id}}</strong>.",
+        "metadata": "Metadata and Record",
+        "pdfFile": "PDF File:",
+        "noFile": "No attached file",
+        "quickActions": "Quick Actions:",
+        "print": "Print / Export Sheet"
+    },
+    "auth": {
         "common": {
             "email": "Email",
             "password": "Password",
@@ -63,8 +100,7 @@
             "failed": "We could not reset the password. Check the PIN and try again."
         }
     },
-
-        "common": {
+    "common": {
         "accept": "Accept",
         "close": "Close",
         "loading": "Loading...",
@@ -101,7 +137,7 @@
     "footer": {
         "developedBy": "Developed by Group 5 of Univalle"
     },
-
+    
     "0000": "You do not have permission for this action",
     "0001": "Error 2",
     "0002": "Success 1",
@@ -155,7 +191,7 @@
         "deleteModalDesc": "This action will deactivate your account and close your session. Enter your current password to confirm.",
         "confirmDeleteBtn": "Yes, delete my account"
     },
-"userScreen": {
+    "userScreen": {
         "title": "User Management",
         "description": "Manage profiles, access permissions, and status of staff registered in SIGECI.",
         "newUser": "New User",
@@ -264,10 +300,28 @@
             "create": "Create Event"
         },
         "calendar": {
-            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            "weekdays": [
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri",
+                "Sat",
+                "Sun"
+            ],
             "months": [
-                "January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December"
             ],
             "prevMonth": "Previous month",
             "nextMonth": "Next month",
@@ -341,6 +395,14 @@
     "articleScreen": {
         "title": "Scientific Article Management",
         "description": "Academic publications, peer reviews, and SIGECI research documents.",
+        "titleModaldelete": "Are you sure you want to delete the article?",
+        "newArticle": "New article",
+        "empty": "No articles found.",
+        "loadError": "The articles could not be loaded.",
+        "pagination": {
+            "rowsPerPage": "Rows per page",
+            "of": "of"
+        },
         "table": {
             "title": "Article Title",
             "topic": "Topic",
