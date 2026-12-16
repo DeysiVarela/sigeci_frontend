@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { useParams, useNavigate } from "react-router";
+import { Trans, useTranslation } from "react-i18next";
 import Card from "../../components/cards/Card";
 import HandlerApp from "../../utils/HandlerApp";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 
 const ArticleViewScreen = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const api = useFetch();
@@ -36,9 +38,11 @@ const ArticleViewScreen = () => {
                 <div className="alert alert-warning shadow-sm d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" role="alert">
                     <div className="d-flex align-items-center">
                         <i className="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
-                        <span>No se encontró ningún artículo con el identificador <strong>#{id}</strong>.</span>
+                        <span>
+                            <Trans i18nKey="articleView.notFound" values={{ id }} components={{ strong: <strong /> }} />
+                        </span>
                     </div>
-                    <ButtonSecondary label="Volver al Listado" onClick={() => navigate("/article")} />
+                    <ButtonSecondary label={t("articleView.backToList")} onClick={() => navigate("/article")} />
                 </div>
             </div>
         );
@@ -54,7 +58,7 @@ const ArticleViewScreen = () => {
                             className="btn btn-outline-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                             style={{ width: "38px", height: "38px" }}
                             onClick={() => navigate("/article")}
-                            title="Volver"
+                            title={t("articleView.back")}
                         >
                             <i className="bi bi-arrow-left fs-5"></i>
                         </button>
@@ -65,22 +69,22 @@ const ArticleViewScreen = () => {
 
                     <div className="d-flex align-items-center gap-2 w-100 w-md-auto justify-content-end flex-wrap">
                         <ButtonSecondary
-                            label="Volver al Listado"
+                            label={t("articleView.backToList")}
                             onClick={() => navigate("/article")}
                             className="flex-grow-1 flex-md-grow-0"
                         />
                         <ButtonPrimary
-                            label="Editar Artículo"
+                            label={t("articleView.edit")}
                             onClick={() => navigate(`/article/edit/${article.article_id}`)}
                             className="flex-grow-1 flex-md-grow-0"
                         />
                     </div>
                 </div>
                 <div className="col-12 col-lg-4">
-                    <Card title="Metadatos y Registro" outline outlineColor="info">
+                    <Card title={t("articleView.metadata")} outline outlineColor="info">
                         <ul className="list-group list-group-flush">
                             <li className="list-group-item px-0 py-3">
-                                <span className="text-muted fw-semibold d-block mb-1">Archivo PDF:</span>
+                                <span className="text-muted fw-semibold d-block mb-1">{t("articleView.pdfFile")}</span>
                                 {article.article_attached_url ? (
                                     <a
                                         href={article.article_attached_url}
@@ -92,20 +96,20 @@ const ArticleViewScreen = () => {
                                         <span>{`${article.article_subject}.pdf (V${article.article_attached_version})`}</span>
                                     </a>
                                 ) : (
-                                    <span className="text-muted small">Sin archivo adjunto</span>
+                                    <span className="text-muted small">{t("articleView.noFile")}</span>
                                 )}
                             </li>
                         </ul>
 
                         <div className="mt-4 pt-3 border-top">
-                            <small className="text-muted d-block mb-2 fw-semibold">Acciones Rápidas:</small>
+                            <small className="text-muted d-block mb-2 fw-semibold">{t("articleView.quickActions")}</small>
                             <div className="d-grid gap-2">
                                 <button
                                     className="btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center gap-2 py-2"
                                     onClick={() => window.print()}
                                 >
                                     <i className="bi bi-printer"></i>
-                                    <span>Imprimir / Exportar Ficha</span>
+                                    <span>{t("articleView.print")}</span>
                                 </button>
                             </div>
                         </div>

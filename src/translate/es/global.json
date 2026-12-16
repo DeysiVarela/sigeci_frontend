@@ -1,5 +1,42 @@
 {
-        "auth": {
+    "view": "Ver",
+    "articleForm": {
+        "back": "Volver",
+        "createTitle": "Crear Artículo",
+        "editTitle": "Editar Artículo #{{id}}",
+        "titleLabel": "Título del Artículo",
+        "titlePlaceholder": "Escribe el título del artículo",
+        "topicLabel": "Línea Temática",
+        "topicPlaceholder": "Selecciona una línea temática",
+        "descriptionLabel": "Descripción / Resumen",
+        "descriptionPlaceholder": "Breve descripción o resumen del artículo",
+        "contentLabel": "Contenido del Artículo",
+        "contentPlaceholder": "Escribe el contenido principal del artículo",
+        "currentPdf": "PDF actual (v{{version}}):",
+        "viewCurrentPdf": "Ver documento actual",
+        "pdfLabel": "Documento PDF",
+        "pdfReplaceLabel": "Reemplazar Documento PDF (opcional)",
+        "cancel": "Cancelar",
+        "saveCreate": "Guardar Artículo",
+        "saveEdit": "Guardar Cambios",
+        "topicsLoadError": "No se pudieron cargar las líneas temáticas.",
+        "loadError": "No se pudo cargar el artículo.",
+        "createSuccess": "Artículo creado con éxito.",
+        "updateSuccess": "Artículo actualizado con éxito.",
+        "saveError": "No se pudo guardar el artículo. Revisa los datos e inténtalo nuevamente."
+    },
+    "articleView": {
+        "back": "Volver",
+        "backToList": "Volver al Listado",
+        "edit": "Editar Artículo",
+        "notFound": "No se encontró ningún artículo con el identificador <strong>#{{id}}</strong>.",
+        "metadata": "Metadatos y Registro",
+        "pdfFile": "Archivo PDF:",
+        "noFile": "Sin archivo adjunto",
+        "quickActions": "Acciones Rápidas:",
+        "print": "Imprimir / Exportar Ficha"
+    },
+    "auth": {
         "common": {
             "email": "Correo electrónico",
             "password": "Contraseña",
@@ -63,8 +100,7 @@
             "failed": "No fue posible restablecer la contraseña. Verifica el PIN e inténtalo nuevamente."
         }
     },
-
-        "common": {
+    "common": {
         "accept": "Aceptar",
         "close": "Cerrar",
         "loading": "Cargando...",
@@ -101,7 +137,6 @@
     "footer": {
         "developedBy": "Desarrollado por Grupo 5 de Univalle"
     },
-
     "0000": "No tienes permisos para esta acción",
     "0001": "Error 2",
     "0002": "Success 1",
@@ -155,7 +190,7 @@
         "deleteModalDesc": "Esta acción desactivará tu cuenta y cerrará tu sesión. Ingresa tu contraseña actual para confirmar.",
         "confirmDeleteBtn": "Sí, eliminar mi cuenta"
     },
-"userScreen": {
+    "userScreen": {
         "title": "Gestión de Usuarios",
         "description": "Administra perfiles, accesos y estado del personal registrado en SIGECI.",
         "newUser": "Nuevo Usuario",
@@ -264,10 +299,28 @@
             "create": "Crear Evento"
         },
         "calendar": {
-            "weekdays": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+            "weekdays": [
+                "Lun",
+                "Mar",
+                "Mié",
+                "Jue",
+                "Vie",
+                "Sáb",
+                "Dom"
+            ],
             "months": [
-                "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+                "Enero",
+                "Febrero",
+                "Marzo",
+                "Abril",
+                "Mayo",
+                "Junio",
+                "Julio",
+                "Agosto",
+                "Septiembre",
+                "Octubre",
+                "Noviembre",
+                "Diciembre"
             ],
             "prevMonth": "Mes anterior",
             "nextMonth": "Mes siguiente",
@@ -342,6 +395,13 @@
         "title": "Gestión de Artículos Científicos",
         "description": "Publicaciones académicas, revisiones por pares y documentos de investigación SIGECI.",
         "titleModaldelete": "¿Estás seguro de eliminar el artículo?",
+        "newArticle": "Nuevo artículo",
+        "empty": "No hay artículos registrados.",
+        "loadError": "No se pudieron cargar los artículos.",
+        "pagination": {
+            "rowsPerPage": "Filas por página",
+            "of": "de"
+        },
         "table": {
             "title": "Título del artículo",
             "topic": "Tópico",

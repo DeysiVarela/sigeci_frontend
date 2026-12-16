@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { uploadFile } from "../../utils/uploadFiles";
 import { useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import Card from "../../components/cards/Card";
 import HandlerApp from "../../utils/HandlerApp";
 import InputPdf from "../../components/inputs/InputPdf";
@@ -13,6 +14,7 @@ import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 
 const ArticleFormScreen = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const isEdit = Boolean(id);
     const nav = useNavigate();
@@ -40,13 +42,13 @@ const ArticleFormScreen = () => {
                 if (!cancelled) {
                     if (topicRes.success && Array.isArray(topicRes.data)) {
                         setTopics(
-                            topicRes.data.map((t) => ({
-                                value: String(t.topic_id),
-                                label: t.topic_subject,
+                            topicRes.data.map((topic) => ({
+                                value: String(topic.topic_id),
+                                label: topic.topic_subject,
                             }))
                         );
                     } else {
-                        handlerApp.showError(topicRes.message || "No se pudieron cargar las líneas temáticas.");
+                        handlerApp.showError(t("articleForm.topicsLoadError"));
                     }
                 }
 
@@ -62,12 +64,12 @@ const ArticleFormScreen = () => {
                                 article: articleRes.data.article || "",
                             });
                         } else {
-                            handlerApp.showError(articleRes.message || "No se pudo cargar el artículo.");
+                            handlerApp.showError(t("articleForm.loadError"));
                         }
                     }
                 }
-            } catch (err) {
-                if (!cancelled) handlerApp.showError(err.message);
+            } catch {
+                if (!cancelled) handlerApp.showError();
             } finally {
                 if (!cancelled) handlerApp.setLoader(false);
             }
@@ -104,15 +106,15 @@ const ArticleFormScreen = () => {
             handlerApp.setLoader(false);
 
             if (result.success) {
-                await handlerApp.showOk(result.message);
+                await handlerApp.showOk(isEdit ? t("articleForm.updateSuccess") : t("articleForm.createSuccess"));
                 reset();
                 nav("/article");
             } else {
-                handlerApp.showError(result.message);
+                handlerApp.showError(t("articleForm.saveError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError();
         }
     };
 
@@ -125,60 +127,60 @@ const ArticleFormScreen = () => {
                             onClick={() => nav("/article")}
                             className="btn-sm"
                         >
-                            <i className="bi bi-arrow-left me-1" />Volver
+                            <i className="bi bi-arrow-left me-1" />{t("articleForm.back")}
                         </ButtonSecondary>
                     </div>
-                    <Card title={isEdit ? `Editar Artículo #${id}` : "Crear Artículo"} outline outlineColor="primary">
+                    <Card title={isEdit ? t("articleForm.editTitle", { id }) : t("articleForm.createTitle")} outline outlineColor="primary">
                         <form onSubmit={handleSubmit(submitData)}>
                             <div className="row">
                                 <div className="col-md-6">
                                     <InputText
                                         control={control}
-                                        label="Título del Artículo"
+                                        label={t("articleForm.titleLabel")}
                                         name="article_subject"
                                         errors={errors.article_subject}
                                         required={true}
                                         rules={{ minLength: 3 }}
-                                        placeholder="Escribe el título del artículo"
+                                        placeholder={t("articleForm.titlePlaceholder")}
                                     />
                                 </div>
                                 <div className="col-md-6">
                                     <InputSelect
                                         control={control}
-                                        label="Línea Temática"
+                                        label={t("articleForm.topicLabel")}
                                         name="topic_id"
                                         options={topics}
                                         errors={errors.topic_id}
                                         required={true}
-                                        placeholder="Selecciona una línea temática"
+                                        placeholder={t("articleForm.topicPlaceholder")}
                                     />
                                 </div>
                             </div>
 
                             <InputTextArea
                                 control={control}
-                                label="Descripción / Resumen"
+                                label={t("articleForm.descriptionLabel")}
                                 name="article_description"
                                 errors={errors.article_description}
                                 required={false}
                                 rows={3}
-                                placeholder="Breve descripción o resumen del artículo"
+                                placeholder={t("articleForm.descriptionPlaceholder")}
                             />
 
                             <InputTextArea
                                 control={control}
-                                label="Contenido del Artículo"
+                                label={t("articleForm.contentLabel")}
                                 name="article"
                                 errors={errors.article}
                                 required={true}
                                 rows={5}
-                                placeholder="Escribe el contenido principal del artículo"
+                                placeholder={t("articleForm.contentPlaceholder")}
                             />
 
                             {isEdit && currentArticle?.article_attached_url && (
                                 <div className="mb-3">
                                     <span className="small text-muted d-block mb-1">
-                                        PDF actual (v{currentArticle.article_attached_version || "1.0"}):
+                                        {t("articleForm.currentPdf", { version: currentArticle.article_attached_version || "1.0" })}
                                     </span>
                                     <a
                                         href={currentArticle.article_attached_url}
@@ -187,14 +189,14 @@ const ArticleFormScreen = () => {
                                         className="small text-decoration-none d-inline-flex align-items-center gap-1"
                                     >
                                         <i className="bi bi-file-earmark-pdf text-danger"></i>
-                                        <span>Ver documento actual</span>
+                                        <span>{t("articleForm.viewCurrentPdf")}</span>
                                     </a>
                                 </div>
                             )}
 
                             <InputPdf
                                 name="pdfFile"
-                                label={isEdit ? "Reemplazar Documento PDF (opcional)" : "Documento PDF"}
+                                label={isEdit ? t("articleForm.pdfReplaceLabel") : t("articleForm.pdfLabel")}
                                 register={register}
                                 errors={errors}
                                 maxSizeMB={20}
@@ -203,12 +205,12 @@ const ArticleFormScreen = () => {
 
                             <div className="d-flex justify-content-end gap-2 mt-4">
                                 <ButtonSecondary
-                                    label="Cancelar"
+                                    label={t("articleForm.cancel")}
                                     onClick={() => nav("/article")}
                                 />
                                 <ButtonPrimary
                                     type="submit"
-                                    label={isEdit ? "Guardar Cambios" : "Guardar Artículo"}
+                                    label={isEdit ? t("articleForm.saveEdit") : t("articleForm.saveCreate")}
                                 />
                             </div>
                         </form>

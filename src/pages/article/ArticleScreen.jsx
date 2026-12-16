@@ -30,7 +30,7 @@ const ArticleScreen = () => {
                 setArticles([]);
             }
         }).catch(error =>{
-            handlerApp.showError("003");
+            handlerApp.showError(t("articleScreen.loadError"));
             setArticles([]);
         }).finally(() =>{
             handlerApp.setLoader(false);
@@ -45,7 +45,7 @@ const ArticleScreen = () => {
             confirmButtonColor: "#d33",
             cancelButtonColor: "#3085d6",
             confirmButtonText: t("yesDelete"),
-            cancelButtonText: t("no")
+            cancelButtonText: t("noDelete")
         });
 
         if (!confirm.isConfirmed) return;
@@ -59,8 +59,8 @@ const ArticleScreen = () => {
             } else {
                 handlerApp.showError(t("deleteError"));
             }
-        }).catch(error =>{
-            handlerApp.showError(error.message);
+        }).catch(() =>{
+            handlerApp.showError(t("deleteError"));
         }).finally(() =>{
             handlerApp.setLoader(false);
         });
