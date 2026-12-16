@@ -6,6 +6,7 @@ import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 import { useContext, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
+import Swal from "sweetalert2";
 
 const ArticleScreen = () => {
     const navigate      = useNavigate();
@@ -30,7 +31,7 @@ const ArticleScreen = () => {
             } else {
                 setArticles([]);
             }
-        }).catch(error =>{
+        }).catch(() =>{
             handlerApp.showError(t("articleScreen.loadError"));
             setArticles([]);
         }).finally(() =>{
@@ -39,7 +40,7 @@ const ArticleScreen = () => {
     };
 
     const handleDelete = async (articleId) => {
-        const confirm = await SweetAlert.fire({
+        const confirm = await Swal.fire({
             title: t("articleScreen.titleModaldelete"),
             icon: "warning",
             showCancelButton: true,
@@ -52,14 +53,10 @@ const ArticleScreen = () => {
         if (!confirm.isConfirmed) return;
 
         handlerApp.setLoader(true);
-        api.delete(`article/${articleId}`)
-        .then( res =>{
-            if (res.success){
-                handlerApp.showSuccess(t("deleteSuccess"));
-                getArticles();
-            } else {
-                handlerApp.showError(t("deleteError"));
-            }
+        api.deleteMethod(`article/${articleId}/delete`)
+        .then( () =>{
+            handlerApp.showOk(t("deleteSuccess"));
+            getArticles();
         }).catch(() =>{
             handlerApp.showError(t("deleteError"));
         }).finally(() =>{
