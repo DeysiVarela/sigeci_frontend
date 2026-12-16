@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import Card from "../../components/cards/Card";
 import HandlerApp from "../../utils/HandlerApp";
 import InputText from "../../components/inputs/InputText";
@@ -13,17 +14,18 @@ import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 
-const STATUS_OPTIONS = [
-    { value: "true", label: "Activo" },
-    { value: "false", label: "Inactivo" },
-];
-
 const UserFormScreen = () => {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
     const { app } = useContext(AppContext);
+
+    const STATUS_OPTIONS = [
+        { value: "true", label: t("userForm.statusActive") },
+        { value: "false", label: t("userForm.statusInactive") },
+    ];
 
     const [rolesOptions, setRolesOptions] = useState([]);
     const [original, setOriginal] = useState(null);
@@ -43,7 +45,7 @@ const UserFormScreen = () => {
         if (!id && getValues("confirm_password")) {
             trigger("confirm_password");
         }
-    }, [id, passwordValue, getValues, trigger]);
+    }, [id, passwordValue, getValues, trigger, i18n.language]);
 
     useEffect(() => {
         handlerApp.setLoader(true);
@@ -62,12 +64,12 @@ const UserFormScreen = () => {
                     }))
                 );
             } else {
-                handlerApp.showError(profileRes.message);
+                handlerApp.showError(t("userForm.profilesLoadError"));
             }
 
             if (id && userRes) {
                 if (!userRes.success) {
-                    handlerApp.showError(userRes.message);
+                    handlerApp.showError(t("userForm.loadError"));
                     nav("/users");
                     return;
                 }
@@ -88,8 +90,8 @@ const UserFormScreen = () => {
                 });
             }
         })
-        .catch((err) => {
-            handlerApp.showError(err.message);
+        .catch(() => {
+            handlerApp.showError();
             if (id) nav("/users");
         })
         .finally(() => {
@@ -133,15 +135,15 @@ const UserFormScreen = () => {
 
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(id ? t("userForm.updateSuccess") : t("userForm.createSuccess"));
                 reset();
                 nav("/users");
             } else {
-                handlerApp.showError(res.message);
+                handlerApp.showError(t("userForm.saveError"));
             }
-        } catch (err) {
+        } catch {
             handlerApp.setLoader(false);
-            handlerApp.showError(err.message);
+            handlerApp.showError();
         }
     };
 
@@ -154,11 +156,11 @@ const UserFormScreen = () => {
                             onClick={() => nav("/users")}
                             className="btn-sm"
                         >
-                            <i className="bi bi-arrow-left me-1" />Volver
+                            <i className="bi bi-arrow-left me-1" />{t("userForm.back")}
                         </ButtonSecondary>
                     </div>
                     <Card
-                        title={id ? `Editar Usuario #${id}` : "Crear Usuario"}
+                        title={id ? t("userForm.editTitle", { id }) : t("userForm.createTitle")}
                         outline
                         outlineColor="primary"
                     >
@@ -167,7 +169,7 @@ const UserFormScreen = () => {
                                 <div className="col-md-6">
                                     <InputText
                                         control={control}
-                                        label="Nombre"
+                                        label={t("userForm.firstName")}
                                         name="user_name"
                                         errors={errors.user_name}
                                         required={true}
@@ -176,7 +178,7 @@ const UserFormScreen = () => {
                                 <div className="col-md-6">
                                     <InputText
                                         control={control}
-                                        label="Apellido"
+                                        label={t("userForm.lastName")}
                                         name="user_lastname"
                                         errors={errors.user_lastname}
                                         required={true}
@@ -186,7 +188,7 @@ const UserFormScreen = () => {
 
                             <InputEmail
                                 control={control}
-                                label="Correo electrónico"
+                                label={t("userForm.email")}
                                 name="user_email"
                                 errors={errors.user_email}
                                 required={true}
@@ -196,25 +198,25 @@ const UserFormScreen = () => {
                                 <>
                                     <InputPassword
                                         control={control}
-                                        label="Contraseña"
+                                        label={t("userForm.password")}
                                         name="user_password"
-                                        placeholder="Mínimo 8 caracteres"
+                                        placeholder={t("userForm.passwordPlaceholder")}
                                         errors={errors.user_password}
                                         required={true}
                                     />
 
                                     <InputPassword
                                         control={control}
-                                        label="Confirmar contraseña"
+                                        label={t("userForm.confirmPassword")}
                                         name="confirm_password"
-                                        placeholder="Repite la contraseña"
+                                        placeholder={t("userForm.confirmPlaceholder")}
                                         errors={errors.confirm_password}
                                         required={true}
                                         rules={{
                                             minLength: { value: 0, message: "" },
                                             pattern: { value: /^[\s\S]*$/, message: "" },
                                             validate: (value) =>
-                                                value === getValues("user_password") || "Las contraseñas no coinciden",
+                                                value === getValues("user_password") || t("auth.register.passwordMismatch"),
                                         }}
                                     />
                                 </>
@@ -223,7 +225,7 @@ const UserFormScreen = () => {
                             {(!id || app?.permissions?.["users"]?.includes("update")) && (
                                 <InputMultiSelect
                                     control={control}
-                                    label="Perfiles del Usuario"
+                                    label={t("userForm.profiles")}
                                     name="profiles"
                                     options={rolesOptions}
                                     errors={errors.profiles}
@@ -234,7 +236,7 @@ const UserFormScreen = () => {
                             {Boolean(id) && app?.permissions?.["users"]?.includes("update") && (
                                 <InputSelect
                                     control={control}
-                                    label="Estado de la cuenta"
+                                    label={t("userForm.status")}
                                     name="user_active"
                                     options={STATUS_OPTIONS}
                                     errors={errors.user_active}
@@ -244,11 +246,11 @@ const UserFormScreen = () => {
 
                             <div className="d-flex justify-content-end gap-2 mt-4">
                                 <ButtonSecondary
-                                    label="Cancelar"
+                                    label={t("userForm.cancel")}
                                     onClick={() => nav("/users")}
                                 />
                                 <ButtonPrimary
-                                    label={id ? "Actualizar Usuario" : "Guardar Usuario"}
+                                    label={id ? t("userForm.saveEdit") : t("userForm.saveCreate")}
                                     type="submit"
                                 />
                             </div>
