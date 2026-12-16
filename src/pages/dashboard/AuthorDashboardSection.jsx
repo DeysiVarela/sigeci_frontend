@@ -60,7 +60,7 @@ const AuthorDashboardSection = () => {
         },
         dataLabels: { enabled: true },
         xaxis: {
-            categories: byMonth.map(item => item.label || item.month),
+            categories: byMonth.map(item => item.month),
         },
         yaxis: {
             min: 0,
