@@ -9,8 +9,12 @@ import HandlerApp from "../../utils/HandlerApp";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
 import Swal from "sweetalert2";
+import { useTranslation } from "react-i18next";
+
+const CAPTCHA_MISSING = "auth.common.captchaRequired";
 
 const LoginScreen = () => {
+    const { t, i18n } = useTranslation();
     const nav               = useNavigate();
     const handlerApp        = HandlerApp();
     const api               = useFetch();
@@ -34,7 +38,7 @@ const LoginScreen = () => {
         }
 
         if (!captchaToken) {
-            setSubmitError("Completa el CAPTCHA para continuar.");
+            setSubmitError(CAPTCHA_MISSING);
             return;
         }
 
@@ -59,7 +63,8 @@ const LoginScreen = () => {
                 if(profiles.length > 1){
                     handlerApp.setLoader(false);
                     res = await Swal.fire({
-                        title: "Selecciona un perfil",
+                        title: t("auth.login.selectProfile"),
+                        confirmButtonText: t("common.accept"),
                         input: "select",
                         inputOptions: profiles.reduce((acc, profile) => {
                             acc[profile.id] = profile.name;
@@ -67,7 +72,7 @@ const LoginScreen = () => {
                         }, {}),
                         inputValidator: (value) => {
                             if (!value) {
-                                return "Debes seleccionar un perfil.";
+                                return t("auth.login.selectProfileRequired");
                             }
                         },
                     });
@@ -82,17 +87,17 @@ const LoginScreen = () => {
                 setApp((app) => ({ ...app, profile, profiles, user: data.user, token: data.token, isAuthenticated: true }));
                 nav("/home");
             }else{
-                setSubmitError(res.message);
+                setSubmitError("auth.login.failed");
             }
         } catch (error) {
             if (error.status === 401 || error.status === 403) {
-                setError("email", { type: "server", message: "Las credenciales no son válidas." });
-                setError("pass", { type: "server", message: "Las credenciales no son válidas." });
-                setSubmitError("No pudimos iniciar sesión. Revisa tus credenciales.");
-            } else if (error.status === 400 || error.status === 503) {
-                setSubmitError(error.message);
+                setError("email", { type: "server", message: "auth.login.invalidCredentials" });
+                setError("password", { type: "server", message: "auth.login.invalidCredentials" });
+                setSubmitError("auth.login.credentialsFailed");
+            } else if (error?.isAxiosError) {
+                setSubmitError("auth.common.connectionError");
             } else {
-                setSubmitError("No pudimos conectar con el servicio. Inténtalo nuevamente.");
+                setSubmitError("auth.login.failed");
             }
             captchaRef.current?.reset();
             setCaptchaToken("");
@@ -119,29 +124,29 @@ const LoginScreen = () => {
                 </div>
                 <div className="card">
                     <div className="card-body login-card-body">
-                        <p className="login-box-msg">Inicia sesión para comenzar</p>
+                        <p className="login-box-msg">{t("auth.login.title")}</p>
 
                         <form onSubmit={submitForm} noValidate>
                             <InputEmail
                                 control={control}
-                                label="Correo electrónico"
+                                label={t("auth.common.email")}
                                 name="email"
                                 errors={errors.email}
                                 required={true}
                             />
                             {errors.email?.type === "server" && (
-                                <p className="small text-danger mt-1" role="alert">{errors.email.message}</p>
+                                <p className="small text-danger mt-1" role="alert">{t(errors.email.message)}</p>
                             )}
                             <InputPassword
                                 control={control}
-                                label="Contraseña"
+                                label={t("auth.common.password")}
                                 name="password"
-                                placeholder="Contraseña"
+                                placeholder={t("auth.common.password")}
                                 errors={errors.password}
                                 required={true}
                             />
                             {errors.password?.type === "server" && (
-                                <p className="small text-danger mt-1" role="alert">{errors.password.message}</p>
+                                <p className="small text-danger mt-1" role="alert">{t(errors.password.message)}</p>
                             )}
 
                             <div className="mb-3" aria-describedby="captcha-error">
@@ -149,6 +154,7 @@ const LoginScreen = () => {
                                     <ReCAPTCHA
                                         ref={captchaRef}
                                         sitekey={captchaSiteKey}
+                                        hl={i18n.language}
                                         onChange={(token) => {
                                             console.log({token});
                                             setCaptchaToken(token || "");
@@ -157,22 +163,22 @@ const LoginScreen = () => {
                                         onExpired={() => setCaptchaToken("")}
                                         onErrored={() => {
                                             setCaptchaToken("");
-                                            setSubmitError("No pudimos cargar el CAPTCHA. Inténtalo nuevamente.");
+                                            setSubmitError("auth.common.captchaLoadError");
                                         }}
                                     />
                                 ) : (
                                     <p className="small text-danger mb-0" role="alert">
-                                        El CAPTCHA no está configurado. Comunícate con soporte.
+                                        {t("auth.common.captchaNotConfigured")}
                                     </p>
                                 )}
-                                {!captchaToken && submitError === "Completa el CAPTCHA para continuar." && (
+                                {!captchaToken && submitError === CAPTCHA_MISSING && (
                                     <p id="captcha-error" className="small text-danger mt-1 mb-0" role="alert">
-                                        Completa el CAPTCHA antes de enviar.
+                                        {t("auth.common.captchaBeforeSubmit")}
                                     </p>
                                 )}
                             </div>
-                            {submitError && submitError !== "Completa el CAPTCHA para continuar." && (
-                                <div className="alert alert-danger" role="alert">{submitError}</div>
+                            {submitError && submitError !== CAPTCHA_MISSING && (
+                                <div className="alert alert-danger" role="alert">{t(submitError)}</div>
                             )}
 
                             <div className="row mb-3">
@@ -180,13 +186,13 @@ const LoginScreen = () => {
                                     <div className="form-check">
                                         <input className="form-check-input" type="checkbox" value="" id="flexCheckDefault" />
                                         <label className="form-check-label" htmlFor="flexCheckDefault">
-                                            Recuérdame
+                                            {t("auth.login.rememberMe")}
                                         </label>
                                     </div>
                                 </div>
                             </div>
                             <ButtonPrimary
-                                label={isSubmitting ? "Iniciando sesión..." : "Iniciar sesión"}
+                                label={isSubmitting ? t("auth.login.submitting") : t("auth.login.submit")}
                                 className="w-100"
                                 type="submit"
                                 disabled={isSubmitting}
@@ -195,15 +201,15 @@ const LoginScreen = () => {
 
                         <div className="social-auth-links text-center d-grid gap-2">
                             <button type="button" className="btn btn-danger" disabled>
-                                <i className="bi bi-google me-2"></i>Iniciar sesión con Google
+                                <i className="bi bi-google me-2"></i>{t("auth.login.google")}
                             </button>
                         </div>
 
                         <p className="mb-1">
-                            <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
+                            <Link to="/forgot-password">{t("auth.login.forgotPassword")}</Link>
                         </p>
                         <p className="mb-0">
-                            ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
+                            {t("auth.login.noAccount")} <Link to="/register">{t("auth.login.register")}</Link>
                         </p>
                     </div>
                 </div>

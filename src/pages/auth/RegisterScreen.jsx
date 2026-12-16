@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useFetch } from "../../hooks/useFetch";
 import { Link, useNavigate } from "react-router";
@@ -8,33 +8,18 @@ import InputText from "../../components/inputs/InputText";
 import InputEmail from "../../components/inputs/InputEmail";
 import InputPassword from "../../components/inputs/InputPassword";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
+import { useTranslation } from "react-i18next";
 
 const NAME_MAX = 60;
 const EMAIL_MAX = 120;
-const CAPTCHA_MISSING = "Completa el CAPTCHA para continuar.";
+const CAPTCHA_MISSING = "auth.common.captchaRequired";
 
 const NAME_PATTERN = /^\p{L}+(?:[ '-]\p{L}+)*$/u;
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._\-#^()+=])[A-Za-z\d@$!%*?&._\-#^()+=]{8,}$/;
 const cleanName = (value) => (value || "").trim().replace(/\s+/g, " ");
 
-const nameRules = {
-    validate: (value) => {
-        const text = cleanName(value);
-        if (!text) return "Este campo es obligatorio";
-        if (text.length > NAME_MAX) return `Máximo ${NAME_MAX} caracteres`;
-        if (!NAME_PATTERN.test(text)) return "Solo se permiten letras, espacios, apóstrofo (') y guion (-)";
-        return true;
-    },
-};
-
-const passwordRules = {
-    pattern: { value: /^\S*$/, message: "La contraseña no puede contener espacios" },
-    validate: (value) =>
-        STRONG_PASSWORD.test(value) ||
-        "Debe contener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial",
-};
-
 const RegisterScreen = () => {
+    const { t, i18n } = useTranslation();
     const nav = useNavigate();
     const handlerApp = HandlerApp();
     const api = useFetch();
@@ -48,6 +33,32 @@ const RegisterScreen = () => {
         mode: "onTouched",
     });
 
+    // Al cambiar de idioma se vuelven a validar los campos con error para que su mensaje cambie de idioma.
+    const errorsRef = useRef(errors);
+    useEffect(() => {
+        errorsRef.current = errors;
+    });
+    useEffect(() => {
+        const failing = Object.keys(errorsRef.current);
+        if (failing.length > 0) void trigger(failing);
+    }, [i18n.language, trigger]);
+
+    const nameRules = {
+        validate: (value) => {
+            const text = cleanName(value);
+            if (!text) return t("validation.required");
+            if (text.length > NAME_MAX) return t("auth.common.maxChars", { max: NAME_MAX });
+            if (!NAME_PATTERN.test(text)) return t("auth.register.namePattern");
+            return true;
+        },
+    };
+
+    const passwordRules = {
+        pattern: { value: /^\S*$/, message: t("auth.register.passwordNoSpaces") },
+        validate: (value) =>
+            STRONG_PASSWORD.test(value) || t("auth.register.passwordStrong"),
+    };
+
     const resetCaptcha = () => {
         captchaRef.current?.reset();
         setCaptchaToken("");
@@ -55,7 +66,7 @@ const RegisterScreen = () => {
 
     const submitData = async (data) => {
         if (!captchaSiteKey) {
-            setSubmitError("El CAPTCHA no está configurado. Comunícate con soporte.");
+            setSubmitError("auth.common.captchaNotConfigured");
             return;
         }
         if (!captchaToken) {
@@ -80,14 +91,14 @@ const RegisterScreen = () => {
             );
             handlerApp.setLoader(false);
             if (res.success) {
-                await handlerApp.showOk(res.message);
+                await handlerApp.showOk(t("auth.register.success"));
                 nav("/login", { replace: true });
             } else {
-                setSubmitError(res.message);
+                setSubmitError("auth.register.failed");
                 resetCaptcha();
             }
         } catch (error) {
-            setSubmitError(error.message);
+            setSubmitError(error?.isAxiosError ? "auth.common.connectionError" : "auth.register.failed");
             resetCaptcha();
         } finally {
             setIsSubmitting(false);
@@ -114,12 +125,12 @@ const RegisterScreen = () => {
                 </div>
                 <div className="card">
                     <div className="card-body login-card-body">
-                        <p className="login-box-msg">Crear cuenta de autor</p>
+                        <p className="login-box-msg">{t("auth.register.title")}</p>
 
                         <form onSubmit={submitForm} noValidate>
                             <InputText
                                 control={control}
-                                label="Nombres"
+                                label={t("auth.register.firstName")}
                                 name="name"
                                 errors={errors.name}
                                 rules={nameRules}
@@ -127,7 +138,7 @@ const RegisterScreen = () => {
                             />
                             <InputText
                                 control={control}
-                                label="Apellidos"
+                                label={t("auth.register.lastName")}
                                 name="lastname"
                                 errors={errors.lastname}
                                 rules={nameRules}
@@ -135,7 +146,7 @@ const RegisterScreen = () => {
                             />
                             <InputEmail
                                 control={control}
-                                label="Correo electrónico"
+                                label={t("auth.common.email")}
                                 name="email"
                                 errors={errors.email}
                                 rules={{
@@ -143,11 +154,11 @@ const RegisterScreen = () => {
                                         const email = (value || "").trim();
 
                                         if (email.length > EMAIL_MAX) {
-                                            return `Máximo ${EMAIL_MAX} caracteres`;
+                                            return t("auth.common.maxChars", { max: EMAIL_MAX });
                                         }
 
                                         if (/\s/.test(email)) {
-                                            return "El correo electrónico no puede contener espacios";
+                                            return t("auth.register.emailNoSpaces");
                                         }
 
                                         return true;
@@ -157,7 +168,7 @@ const RegisterScreen = () => {
                             />
                             <InputPassword
                                 control={control}
-                                label="Contraseña"
+                                label={t("auth.common.password")}
                                 name="password"
                                 errors={errors.password}
                                 required={true}
@@ -167,11 +178,11 @@ const RegisterScreen = () => {
                                 }}
                             />
                             <p className="small text-muted mb-3" style={{ marginTop: "-0.75rem" }}>
-                                Mínimo 8 caracteres, con mayúscula, minúscula, número y un carácter especial.
+                                {t("auth.register.passwordHint")}
                             </p>
                             <InputPassword
                                 control={control}
-                                label="Confirmar contraseña"
+                                label={t("auth.register.confirmPassword")}
                                 name="confirmPassword"
                                 errors={errors.confirmPassword}
                                 required={true}
@@ -179,7 +190,7 @@ const RegisterScreen = () => {
                                     minLength: { value: 0, message: "" },
                                     pattern: { value: /[\s\S]*/, message: "" },
                                     validate: (value) =>
-                                        value === getValues("password") || "Las contraseñas no coinciden",
+                                        value === getValues("password") || t("auth.register.passwordMismatch"),
                                 }}
                             />
 
@@ -188,6 +199,7 @@ const RegisterScreen = () => {
                                     <ReCAPTCHA
                                         ref={captchaRef}
                                         sitekey={captchaSiteKey}
+                                        hl={i18n.language}
                                         onChange={(token) => {
                                             setCaptchaToken(token || "");
                                             setSubmitError("");
@@ -195,27 +207,27 @@ const RegisterScreen = () => {
                                         onExpired={() => setCaptchaToken("")}
                                         onErrored={() => {
                                             setCaptchaToken("");
-                                            setSubmitError("No pudimos cargar el CAPTCHA. Inténtalo nuevamente.");
+                                            setSubmitError("auth.common.captchaLoadError");
                                         }}
                                     />
                                 ) : (
                                     <p className="small text-danger mb-0" role="alert">
-                                        El CAPTCHA no está configurado. Comunícate con soporte.
+                                        {t("auth.common.captchaNotConfigured")}
                                     </p>
                                 )}
                                 {!captchaToken && submitError === CAPTCHA_MISSING && (
                                     <p id="captcha-error" className="small text-danger mt-1 mb-0" role="alert">
-                                        Completa el CAPTCHA antes de enviar.
+                                        {t("auth.common.captchaBeforeSubmit")}
                                     </p>
                                 )}
                             </div>
 
                             {submitError && submitError !== CAPTCHA_MISSING && (
-                                <div className="alert alert-danger" role="alert">{submitError}</div>
+                                <div className="alert alert-danger" role="alert">{t(submitError)}</div>
                             )}
 
                             <ButtonPrimary
-                                label={isSubmitting ? "Creando cuenta..." : "Crear cuenta"}
+                                label={isSubmitting ? t("auth.register.submitting") : t("auth.register.submit")}
                                 className="w-100"
                                 type="submit"
                                 disabled={isSubmitting}
@@ -223,7 +235,7 @@ const RegisterScreen = () => {
                         </form>
 
                         <p className="mt-3 mb-0 text-center">
-                            ¿Ya tienes cuenta? <Link to="/login">Volver al login</Link>
+                            {t("auth.register.haveAccount")} <Link to="/login">{t("auth.common.backToLogin")}</Link>
                         </p>
                     </div>
                 </div>

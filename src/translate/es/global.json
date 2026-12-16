@@ -1,4 +1,69 @@
 {
+        "auth": {
+        "common": {
+            "email": "Correo electrónico",
+            "password": "Contraseña",
+            "backToLogin": "Volver al login",
+            "maxChars": "Máximo {{max}} caracteres",
+            "captchaRequired": "Completa el CAPTCHA para continuar.",
+            "captchaBeforeSubmit": "Completa el CAPTCHA antes de enviar.",
+            "captchaLoadError": "No pudimos cargar el CAPTCHA. Inténtalo nuevamente.",
+            "captchaNotConfigured": "El CAPTCHA no está configurado. Comunícate con soporte.",
+            "connectionError": "No pudimos conectar con el servicio. Inténtalo nuevamente."
+        },
+        "login": {
+            "title": "Inicia sesión para comenzar",
+            "rememberMe": "Recuérdame",
+            "submit": "Iniciar sesión",
+            "submitting": "Iniciando sesión...",
+            "google": "Iniciar sesión con Google",
+            "forgotPassword": "¿Olvidaste tu contraseña?",
+            "noAccount": "¿No tienes cuenta?",
+            "register": "Regístrate",
+            "selectProfile": "Selecciona un perfil",
+            "selectProfileRequired": "Debes seleccionar un perfil.",
+            "invalidCredentials": "Las credenciales no son válidas.",
+            "credentialsFailed": "No pudimos iniciar sesión. Revisa tus credenciales.",
+            "failed": "No pudimos iniciar sesión. Revisa tus credenciales y el CAPTCHA e inténtalo nuevamente."
+        },
+        "register": {
+            "title": "Crear cuenta de autor",
+            "firstName": "Nombres",
+            "lastName": "Apellidos",
+            "confirmPassword": "Confirmar contraseña",
+            "passwordHint": "Mínimo 8 caracteres, con mayúscula, minúscula, número y un carácter especial.",
+            "submit": "Crear cuenta",
+            "submitting": "Creando cuenta...",
+            "haveAccount": "¿Ya tienes cuenta?",
+            "success": "Cuenta creada exitosamente. Ya puedes iniciar sesión.",
+            "failed": "No pudimos crear la cuenta. Revisa los datos (es posible que el correo ya esté registrado) e inténtalo nuevamente.",
+            "namePattern": "Solo se permiten letras, espacios, apóstrofo (') y guion (-)",
+            "passwordNoSpaces": "La contraseña no puede contener espacios",
+            "passwordStrong": "Debe contener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial",
+            "passwordMismatch": "Las contraseñas no coinciden",
+            "emailNoSpaces": "El correo electrónico no puede contener espacios"
+        },
+        "forgot": {
+            "title": "Recuperar contraseña",
+            "hint": "Te enviaremos un PIN de 6 dígitos a tu correo.",
+            "submit": "Enviar código",
+            "submitting": "Enviando código...",
+            "failed": "No fue posible enviar el código. Inténtalo nuevamente."
+        },
+        "reset": {
+            "title": "Ingresa el PIN",
+            "hint": "Revisa tu correo. El PIN tiene 6 dígitos.",
+            "pinLabel": "PIN de verificación",
+            "newPassword": "Nueva contraseña",
+            "confirm": "Confirmar PIN",
+            "resend": "Reenviar PIN",
+            "resendIn": "Reenviar PIN (disponible en {{seconds}} s)",
+            "resent": "Te enviamos un nuevo PIN. Revisa tu correo.",
+            "resendFailed": "No fue posible reenviar el PIN. Inténtalo más tarde.",
+            "failed": "No fue posible restablecer la contraseña. Verifica el PIN e inténtalo nuevamente."
+        }
+    },
+
         "common": {
         "accept": "Aceptar",
         "close": "Cerrar",
