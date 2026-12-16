@@ -1,4 +1,8 @@
 {
+    "session": {
+        "expired": "La sesión ha expirado. Inicia sesión nuevamente.",
+        "noPermission": "No tienes permisos para realizar esta acción."
+    },
     "feedback": {
         "profile": {
             "loadError": "No se pudo cargar tu perfil.",
