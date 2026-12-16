@@ -1,4 +1,28 @@
 {
+    "userForm": {
+        "back": "Volver",
+        "createTitle": "Crear Usuario",
+        "editTitle": "Editar Usuario #{{id}}",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "email": "Correo electrónico",
+        "password": "Contraseña",
+        "passwordPlaceholder": "Mínimo 8 caracteres",
+        "confirmPassword": "Confirmar contraseña",
+        "confirmPlaceholder": "Repite la contraseña",
+        "profiles": "Perfiles del Usuario",
+        "status": "Estado de la cuenta",
+        "statusActive": "Activo",
+        "statusInactive": "Inactivo",
+        "cancel": "Cancelar",
+        "saveCreate": "Guardar Usuario",
+        "saveEdit": "Actualizar Usuario",
+        "profilesLoadError": "No se pudieron cargar los perfiles.",
+        "loadError": "No se pudo cargar el usuario.",
+        "createSuccess": "Usuario creado con éxito.",
+        "updateSuccess": "Usuario actualizado con éxito.",
+        "saveError": "No se pudo guardar el usuario. Revisa los datos (es posible que el correo ya esté registrado) e inténtalo nuevamente."
+    },
     "view": "Ver",
     "articleForm": {
         "back": "Volver",

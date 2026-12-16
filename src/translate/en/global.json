@@ -1,4 +1,28 @@
 {
+    "userForm": {
+        "back": "Back",
+        "createTitle": "Create User",
+        "editTitle": "Edit User #{{id}}",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "password": "Password",
+        "passwordPlaceholder": "At least 8 characters",
+        "confirmPassword": "Confirm password",
+        "confirmPlaceholder": "Repeat the password",
+        "profiles": "User Profiles",
+        "status": "Account status",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "cancel": "Cancel",
+        "saveCreate": "Save User",
+        "saveEdit": "Update User",
+        "profilesLoadError": "The profiles could not be loaded.",
+        "loadError": "The user could not be loaded.",
+        "createSuccess": "User created successfully.",
+        "updateSuccess": "User updated successfully.",
+        "saveError": "The user could not be saved. Check the data (the email may already be registered) and try again."
+    },
     "view": "View",
     "articleForm": {
         "back": "Back",
