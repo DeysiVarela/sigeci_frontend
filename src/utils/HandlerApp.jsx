@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import Swal from "sweetalert2";
 import { LoaderContext } from "../context/LoaderContext";
+import i18n from "../config/i18n";
 
 
 const HandlerApp = ()=>{
@@ -11,19 +12,19 @@ const HandlerApp = ()=>{
         setLoaderContext(state)
     };
 
-    const showError = (message = "Ocurrió un error inesperado.") => {
+    const showError = (message = i18n.t("common.unexpectedError")) => {
         return Swal.fire({
             text: message,
             icon: "error",
-            confirmButtonText: "Aceptar"
+            confirmButtonText: i18n.t("common.accept")
         });
     };
 
-    const showOk = (message = "Operación realizada exitosamente.") => {
+    const showOk = (message = i18n.t("common.operationSuccess")) => {
         return Swal.fire({
             text: message,
             icon: "success",
-            confirmButtonText: "Aceptar"
+            confirmButtonText: i18n.t("common.accept")
         });
     };
 

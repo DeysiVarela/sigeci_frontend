@@ -26,14 +26,14 @@ const Nav = ({ onCloseSidebar }) => {
           type="button"
           className="btn btn-link text-light d-lg-none p-1"
           onClick={onCloseSidebar}
-          aria-label="Cerrar menú"
+          aria-label={t("common.closeMenu")}
         >
           <i className="bi bi-x-lg fs-5"></i>
         </button>
       </div>
       {/* Sidebar Wrapper */}
       <div className="sidebar-wrapper">
-        <nav className="mt-2 container-menu" aria-label="Main navigation">
+        <nav className="mt-2 container-menu" aria-label={t("common.mainNavigation")}>
           {
             app?.menu?.length > 0 ?
             <ul
@@ -52,7 +52,7 @@ const Nav = ({ onCloseSidebar }) => {
               ))}
             </ul>
             :
-            (app?.menu === null || app?.menu?.length === 0) && <p className="nav-link text-center text-muted">No hay permisos</p>
+            (app?.menu === null || app?.menu?.length === 0) && <p className="nav-link text-center text-muted">{t("common.noPermissions")}</p>
           }
           {
             app?.menu !== undefined &&

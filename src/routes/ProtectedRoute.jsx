@@ -1,9 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useFetch } from "../hooks/useFetch";
 import { AppContext } from "../context/AppContext";
 
 const ProtectedRoute = () => {
+    const { t } = useTranslation();
     const [state, setState] = useState("checking");
     const api = useFetch()
 
@@ -30,7 +32,7 @@ const ProtectedRoute = () => {
     }, [app.profile]);
 
     if (state === "checking") {
-        return <div className="p-4 text-center">Verificando sesión...</div>;
+        return <div className="p-4 text-center">{t("common.verifyingSession")}</div>;
     }
     return state === "authenticated" ? <Outlet/> : <Navigate to="/login" replace />;
 };

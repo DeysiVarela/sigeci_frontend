@@ -1,16 +1,15 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AppContext } from "../../context/AppContext";
 import { useFetch } from "../../hooks/useFetch";
+import LanguageSelector from "../../components/multilanguage/LanguageSelector";
 
 const Header = ({ onToggleSidebar }) => {
 
 	const { t, i18n } = useTranslation();
 	const { app, setApp } = useContext(AppContext);
 	const { logout } = useFetch();
-
-	const [languageSelected, setLanguageSelected] = useState(localStorage.getItem("language") || i18n.language);
 
 	const profiles = Array.isArray(app?.profiles) && app.profiles.length > 0
 		? app.profiles
@@ -36,13 +35,7 @@ const Header = ({ onToggleSidebar }) => {
 		}));
 	};
 
-	const handleLanguageChange = (language) => {
-		localStorage.setItem("language", language);
-		setLanguageSelected(language);
-		i18n.changeLanguage(language);
-	};
-
-	const currentLocale = (languageSelected || "es").startsWith("en") ? "en-US" : "es-CO";
+	const currentLocale = (i18n.language || "es").startsWith("en") ? "en-US" : "es-CO";
 
 	return (
 		<nav className="app-header navbar navbar-expand bg-body">
@@ -54,7 +47,7 @@ const Header = ({ onToggleSidebar }) => {
 							className="nav-link btn btn-link"
 							type="button"
 							onClick={onToggleSidebar}
-							aria-label="Toggle sidebar"
+							aria-label={t("common.toggleSidebar")}
 						>
 							<i className="bi bi-list fs-4"></i>
 						</button>
@@ -106,29 +99,8 @@ const Header = ({ onToggleSidebar }) => {
 					)}
 					
 					{/* Language Menu */}
-					<li className="nav-item dropdown">
-						<a
-							href="#"
-							className="nav-link"
-							id="language-menu"
-							data-bs-toggle="dropdown"
-							aria-expanded="false"
-							aria-label={t("header.changeLanguage")}	
-						>
-							<i className="bi bi-translate" aria-hidden="true"></i>
-						</a>
-						<ul className="dropdown-menu dropdown-menu-end" aria-labelledby="language-menu">
-							<li>
-								<a className={`dropdown-item ${languageSelected === "en" ? "active" : ""}`} onClick={() => handleLanguageChange("en")}>
-									English {languageSelected === "en" && <i className="bi bi-check-lg ms-2" aria-hidden="true"></i>}
-								</a>
-							</li>
-							<li>
-								<a className={`dropdown-item ${languageSelected === "es" ? "active" : ""}`} onClick={() => handleLanguageChange("es")}>
-									Español {languageSelected === "es" && <i className="bi bi-check-lg ms-2" aria-hidden="true"></i>}
-								</a>
-							</li>
-						</ul>
+					<li className="nav-item">
+						<LanguageSelector />
 					</li>
 
 					{/* User Menu Dropdown */}
