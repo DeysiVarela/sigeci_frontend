@@ -1,4 +1,13 @@
 {
+    "tablePagination": {
+        "rowsPerPage": "Rows per page:",
+        "of": "of",
+        "navigation": "Table pagination",
+        "first": "First page",
+        "previous": "Previous page",
+        "next": "Next page",
+        "last": "Last page"
+    },
     "session": {
         "expired": "Your session has expired. Please sign in again.",
         "noPermission": "You do not have permission to perform this action."
@@ -65,10 +74,7 @@
         "systemStatus": "System status: Online",
         "refresh": "Refresh",
         "loadError": "The dashboard could not be loaded. Please try again.",
-        "pagination": {
-            "rowsPerPage": "Rows per page",
-            "of": "of"
-        },
+        
         "months": {
             "1": "Jan",
             "2": "Feb",
@@ -588,10 +594,7 @@
         "newArticle": "New article",
         "empty": "No articles found.",
         "loadError": "The articles could not be loaded.",
-        "pagination": {
-            "rowsPerPage": "Rows per page",
-            "of": "of"
-        },
+        
         "table": {
             "title": "Article Title",
             "topic": "Topic",

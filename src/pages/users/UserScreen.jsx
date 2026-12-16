@@ -341,6 +341,19 @@ const UserScreen = () => {
                     pagination
                     paginationPerPage={10}
                     paginationRowsPerPageOptions={[10, 50, 100]}
+                    paginationComponentOptions={{
+                        rowsPerPageText: t("tablePagination.rowsPerPage"),
+                        rangeSeparatorText: t("tablePagination.of")
+                    }}
+                    localization={{
+                        pagination: {
+                            navigationAriaLabel: t("tablePagination.navigation"),
+                            firstPageAriaLabel: t("tablePagination.first"),
+                            previousPageAriaLabel: t("tablePagination.previous"),
+                            nextPageAriaLabel: t("tablePagination.next"),
+                            lastPageAriaLabel: t("tablePagination.last")
+                        }
+                    }}
                     responsive
                     highlightOnHover
                     noDataComponent={

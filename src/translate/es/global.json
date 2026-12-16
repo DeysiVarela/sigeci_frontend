@@ -1,4 +1,13 @@
 {
+    "tablePagination": {
+        "rowsPerPage": "Filas por página:",
+        "of": "de",
+        "navigation": "Paginación de la tabla",
+        "first": "Primera página",
+        "previous": "Página anterior",
+        "next": "Página siguiente",
+        "last": "Última página"
+    },
     "session": {
         "expired": "La sesión ha expirado. Inicia sesión nuevamente.",
         "noPermission": "No tienes permisos para realizar esta acción."
@@ -65,10 +74,7 @@
         "systemStatus": "Estado del sistema: En línea",
         "refresh": "Actualizar",
         "loadError": "No se pudo cargar el dashboard. Inténtalo nuevamente.",
-        "pagination": {
-            "rowsPerPage": "Filas por página",
-            "of": "de"
-        },
+        
         "months": {
             "1": "Ene",
             "2": "Feb",
@@ -588,10 +594,7 @@
         "newArticle": "Nuevo artículo",
         "empty": "No hay artículos registrados.",
         "loadError": "No se pudieron cargar los artículos.",
-        "pagination": {
-            "rowsPerPage": "Filas por página",
-            "of": "de"
-        },
+        
         "table": {
             "title": "Título del artículo",
             "topic": "Tópico",
