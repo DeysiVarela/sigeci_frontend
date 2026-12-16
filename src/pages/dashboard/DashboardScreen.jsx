@@ -3,6 +3,7 @@ import { Navigate } from "react-router";
 import { AppContext } from "../../context/AppContext";
 import ReviewerDashboardSection from "./ReviewerDashboardSection";
 import AuthorDashboardSection from "./AuthorDashboardSection";
+import AdminDashboardSection from "./AdminDashboardSection";
 
 const REVIEWER_PROFILES = ["ADMIN", "REVIEWER", "JURADO", "COMMITTEE", "COMITE"];
 
@@ -32,6 +33,8 @@ const profileName = String(activeProfile?.name || "")
     hasEvaluationPermission || REVIEWER_PROFILES.includes(profileName);
    
   const isAuthor = ["AUTHOR"].includes(profileName);  
+
+  const isAdmin = ["ADMIN"].includes(profileName);
 
   const [activeTab, setActiveTab] = useState(
     canAccessReviewerDashboard ? defaultTab || "reviewer" : "general"
@@ -98,6 +101,8 @@ const profileName = String(activeProfile?.name || "")
         <div className="container-fluid">
           {effectiveTab === "reviewer" ? (
             <ReviewerDashboardSection />
+          ) : isAdmin ? (
+            <AdminDashboardSection />
           ) : isAuthor && app?.permissions?.["home"]?.includes("view") ? (
             <AuthorDashboardSection />
           ) : (
