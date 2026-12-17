@@ -192,15 +192,18 @@ const ArticleScreen = () => {
                         {t("articleScreen.description")}
                     </p>
                 </div>
-                <div className="d-flex gap-2">
-                    <button
-                        className="btn btn-primary shadow-sm d-flex align-items-center gap-2"
-                        onClick={() => navigate("/article/create")}
-                    >
-                        <i className="bi bi-plus-circle"></i>
-                        <span>{t("articleScreen.newArticle")}</span>
-                    </button>
-                </div>
+                {
+                    app?.permissions["article"]?.includes('create') &&
+                    <div className="d-flex gap-2">
+                        <button
+                            className="btn btn-primary shadow-sm d-flex align-items-center gap-2"
+                            onClick={() => navigate("/article/create")}
+                        >
+                            <i className="bi bi-plus-circle"></i>
+                            <span>{t("articleScreen.newArticle")}</span>
+                        </button>
+                    </div>
+                }
             </div>
             {/* Tabla */}
             <div className="border rounded">
