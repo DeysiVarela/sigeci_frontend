@@ -263,6 +263,7 @@ const ArticleViewScreen = () => {
 
                     <Card title={t("articleDetail.application")} outline outlineColor="warning">
                         {
+                            applications.length === 0 &&
                             app?.permissions?.["application"]?.includes("create") &&
                             Number(app?.profile || localStorage.getItem("profile") || 0) === AUTHOR_PROFILE_ID &&
                             Number(article.article_created_by) === Number(localStorage.getItem("id")) &&
