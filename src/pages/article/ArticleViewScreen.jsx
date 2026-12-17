@@ -63,23 +63,55 @@ const ArticleViewScreen = () => {
     const [showApply, setShowApply] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
 
-    useEffect(() => {
-        handlerApp.setLoader(true)
-        api.get(`article/${id}`)
-        .then(res => {
-            if(res.success){
-                setArticle(res.data);
-            } else {
+    const [reviewComment, setReviewComment] = useState("");
+    const [reviewVerdict, setReviewVerdict] = useState("APPROVED");
+
+    const loadArticle = () => {
+        handlerApp.setLoader(true);
+        return api.get(`article/${id}`)
+            .then((res) => {
+                if (res.success) {
+                    setArticle(res.data);
+                } else {
+                    setArticle(null);
+                }
+            })
+            .catch(() => {
                 setArticle(null);
+            })
+            .finally(() => {
+                handlerApp.setLoader(false);
+            });
+    };
+
+    useEffect(() => {
+        loadArticle();
+    }, [id, reloadKey, app?.profile]);
+
+    const handleSubmitReview = (e, articleReviewerId) => {
+        e.preventDefault();
+        handlerApp.setLoader(true);
+        api.patch(`article/reviewer/${articleReviewerId}/review`, {
+            status: reviewVerdict,
+            comment: reviewComment.trim(),
+        })
+        .then((res) => {
+            if (res.success) {
+                setReviewComment("");
+                setReviewVerdict("APPROVED");
+                handlerApp.showOk(t("articleDetail.reviewForm.success"));
+                loadArticle();
+            } else {
+                handlerApp.showError(res.message);
             }
         })
-        .catch(() => {
-            setArticle(null);
+        .catch((error) => {
+            handlerApp.showError(error?.message);
         })
         .finally(() => {
             handlerApp.setLoader(false);
         });
-    }, [id, reloadKey, app?.profile]);
+    };
 
     if (article === null) {
         return (
@@ -105,6 +137,9 @@ const ArticleViewScreen = () => {
     const applications = Array.isArray(article.applications) ? article.applications : [];
     const attachments = Array.isArray(article.attachments) ? article.attachments : [];
     const reviews = Array.isArray(article.reviews) ? article.reviews : [];
+
+    // Último adjunto activo (ordenado desc desde el backend)
+    const latestAttachment = attachments.length > 0 ? attachments[0] : null;
 
     // Evaluaciones agrupadas por versión del adjunto, conservando el orden en que llegan.
     const reviewGroups = [];
@@ -315,10 +350,18 @@ const ArticleViewScreen = () => {
                                         <ul className="list-group list-group-flush">
                                             {group.items.map((review, index) => {
                                                 const status = REVIEW_STATUS[review.status];
+                                                const isLatestVersion =
+                                                    latestAttachment &&
+                                                    review.article_attached_id === latestAttachment.article_attached_id;
                                                 return (
                                                     <li key={review.article_reviewer_id} className="list-group-item px-0">
-                                                        <div className="d-flex align-items-center justify-content-between">
-                                                            <span className="small">{t("articleDetail.reviewer", { number: index + 1 })}</span>
+                                                        <div className="d-flex align-items-center justify-content-between gap-2">
+                                                            <span className="small d-flex align-items-center gap-1 flex-wrap">
+                                                                <span>{t("articleDetail.reviewer", { number: index + 1 })}</span>
+                                                                {review.is_mine && (
+                                                                    <Badge type="primary" text={t("articleDetail.reviewForm.mine")} />
+                                                                )}
+                                                            </span>
                                                             <Badge
                                                                 type={status ? status.badge : "secondary"}
                                                                 text={status
@@ -331,6 +374,48 @@ const ArticleViewScreen = () => {
                                                                 {review.comment}
                                                             </p>
                                                         )}
+
+                                                        {
+                                                            app?.permissions?.["article"]?.includes("view") &&
+                                                            review.is_mine === true &&
+                                                            review.status === "IN_REVIEW" &&
+                                                            isLatestVersion &&
+                                                            <form
+                                                                className="mt-2 pt-2 border-top"
+                                                                onSubmit={(e) => handleSubmitReview(e, review.article_reviewer_id)}
+                                                            >
+                                                                <div className="mb-2">
+                                                                    <label className="form-label small fw-semibold mb-1">
+                                                                        {t("articleDetail.reviewForm.verdict")}
+                                                                    </label>
+                                                                    <select
+                                                                        className="form-select form-select-sm"
+                                                                        value={reviewVerdict}
+                                                                        onChange={(e) => setReviewVerdict(e.target.value)}
+                                                                    >
+                                                                        <option value="APPROVED">{t("articleDetail.reviewForm.approve")}</option>
+                                                                        <option value="REJECTED">{t("articleDetail.reviewForm.reject")}</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div className="mb-2">
+                                                                    <label className="form-label small fw-semibold mb-1">
+                                                                        {t("articleDetail.reviewForm.comment")}
+                                                                    </label>
+                                                                    <textarea
+                                                                        className="form-control form-control-sm"
+                                                                        rows="2"
+                                                                        placeholder={t("articleDetail.reviewForm.commentPlaceholder")}
+                                                                        value={reviewComment}
+                                                                        onChange={(e) => setReviewComment(e.target.value)}
+                                                                    />
+                                                                </div>
+                                                                <ButtonPrimary
+                                                                    type="submit"
+                                                                    label={t("articleDetail.reviewForm.submit")}
+                                                                    className="w-100"
+                                                                />
+                                                            </form>
+                                                        }
                                                     </li>
                                                 );
                                             })}

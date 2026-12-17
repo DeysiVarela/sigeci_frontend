@@ -65,6 +65,16 @@
             "presentation": "Versión para presentación (V{{version}})",
             "publication": "Versión para publicación (V{{version}})",
             "other": "Versión {{version}}"
+        },
+        "reviewForm": {
+            "mine": "Tu evaluación",
+            "verdict": "Veredicto",
+            "approve": "Aprobar",
+            "reject": "Rechazar",
+            "comment": "Comentario",
+            "commentPlaceholder": "Escribe tus observaciones...",
+            "submit": "Enviar evaluación",
+            "success": "Evaluación registrada correctamente."
         }
     },
     "coauthors": {
@@ -160,7 +170,6 @@
         "systemStatus": "Estado del sistema: En línea",
         "refresh": "Actualizar",
         "loadError": "No se pudo cargar el dashboard. Inténtalo nuevamente.",
-        
         "months": {
             "1": "Ene",
             "2": "Feb",
