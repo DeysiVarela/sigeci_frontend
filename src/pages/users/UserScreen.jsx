@@ -72,7 +72,7 @@ const UserScreen = () => {
                 handlerApp.setLoader(false);
             });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [profileFilter, activeFilter]);
+    }, [profileFilter, activeFilter, app?.profile]);
 
     useEffect(() => {
         getUsers();

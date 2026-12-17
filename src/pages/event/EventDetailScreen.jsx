@@ -112,7 +112,7 @@ const EventDetailScreen = () => {
         } finally {
             handlerApp.setLoader(false);
         }
-    }, [id, i18n]);
+    }, [id, i18n, app?.profile]);
 
     useEffect(() => {
         loadEventDetail();

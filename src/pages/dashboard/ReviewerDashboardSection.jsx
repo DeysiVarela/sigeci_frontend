@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import Chart from "react-apexcharts";
 import { Trans, useTranslation } from "react-i18next";
 import DataTable from "react-data-table-component";
+import { AppContext } from "../../context/AppContext";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 import { topicName } from "../../utils/topicLabel";
@@ -29,6 +30,7 @@ const formatMonth = (t, yearMonth) => {
 const ReviewerDashboardSection = () => {
     const { t, i18n: i18nInstance } = useTranslation();
     const api = useFetch();
+    const { app } = useContext(AppContext);
     const handlerApp = HandlerApp();
     const navigate = useNavigate();
 
@@ -54,7 +56,7 @@ const ReviewerDashboardSection = () => {
             .finally(() => {
                 handlerApp.setLoader(false);
             });
-    }, []);
+    }, [app?.profile]);
 
     useEffect(() => {
         loadReviewerData();
