@@ -261,6 +261,7 @@ const ArticleViewScreen = () => {
                     <Card title={t("articleDetail.application")} outline outlineColor="warning">
                         {
                             app?.permissions?.["application"]?.includes("create") &&
+                            Number(article.article_created_by) === Number(localStorage.getItem("id")) &&
                             <div className="mb-3">
                                 <ButtonPrimary
                                     label={t("articleApply.button")}
