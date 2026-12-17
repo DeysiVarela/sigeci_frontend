@@ -18,9 +18,10 @@ const ArticleScreen = () => {
     
     const [articles, setArticles] = useState([]);
 
+    // El listado depende del perfil activo (admin ve todo, autor solo lo suyo): se recarga al cambiar de perfil.
     useEffect(() => {
         getArticles();
-    }, []);
+    }, [app?.profile]);
 
     const getArticles = async () => {
         handlerApp.setLoader(true);
