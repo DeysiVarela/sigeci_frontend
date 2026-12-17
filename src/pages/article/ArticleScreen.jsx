@@ -4,9 +4,23 @@ import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useFetch } from "../../hooks/useFetch";
 import { AppContext } from "../../context/AppContext";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
 import Swal from "sweetalert2";
+import Badge from "../../components/badges/Badge";
+
+// Estado de la postulación (application_status) -> clave de traducción y color de la insignia.
+const APPLICATION_STATUS = {
+    PENDING: { key: "pending", badge: "secondary" },
+    IN_REVIEW: { key: "inReview", badge: "warning" },
+    ACEPTADO: { key: "accepted", badge: "info" },
+    RECHAZADO: { key: "rejected", badge: "danger" },
+    "CON AVAL PARA PRESENTACIÓN": { key: "presentationApproved", badge: "primary" },
+    "CON AVAL PARA PUBLICACIÓN": { key: "publicationApproved", badge: "success" },
+};
+
+// Valor del filtro para los artículos que todavía no están postulados a ningún evento.
+const NOT_APPLIED = "NOT_APPLIED";
 
 const ArticleScreen = () => {
     const navigate      = useNavigate();
@@ -17,6 +31,9 @@ const ArticleScreen = () => {
     const { app } = useContext(AppContext);
     
     const [articles, setArticles] = useState([]);
+    const [searchFilter, setSearchFilter] = useState("");
+    const [topicFilter, setTopicFilter] = useState("");
+    const [statusFilter, setStatusFilter] = useState("");
 
     // El listado depende del perfil activo (admin ve todo, autor solo lo suyo): se recarga al cambiar de perfil.
     useEffect(() => {
@@ -66,6 +83,41 @@ const ArticleScreen = () => {
         });
     };
 
+    // Tópicos presentes en el listado (sin pedir otro endpoint).
+    const topicOptions = useMemo(() => {
+        const byId = new Map();
+        articles.forEach((a) => {
+            if (!byId.has(a.topic_id)) {
+                byId.set(a.topic_id, topicName(t, a.topic_subject));
+            }
+        });
+        return [...byId.entries()]
+            .map(([value, label]) => ({ value: String(value), label }))
+            .sort((a, b) => String(a.label).localeCompare(String(b.label)));
+    }, [articles, t]);
+
+    const filteredArticles = useMemo(() => {
+        const term = searchFilter.trim().toLowerCase();
+        return articles.filter((a) => {
+            if (term !== "") {
+                const haystack = `${a.article_subject} ${a.article_description} ${a.article_created_by_name}`.toLowerCase();
+                if (!haystack.includes(term)) return false;
+            }
+            if (topicFilter !== "" && String(a.topic_id) !== topicFilter) return false;
+            if (statusFilter === NOT_APPLIED) return !a.application_status;
+            if (statusFilter !== "" && a.application_status !== statusFilter) return false;
+            return true;
+        });
+    }, [articles, searchFilter, topicFilter, statusFilter]);
+
+    const hasActiveFilters = searchFilter.trim() !== "" || topicFilter !== "" || statusFilter !== "";
+
+    const handleClearFilters = () => {
+        setSearchFilter("");
+        setTopicFilter("");
+        setStatusFilter("");
+    };
+
     const columns = [
         {
             name: "ID",
@@ -108,6 +160,26 @@ const ArticleScreen = () => {
                     {topicName(t, row.topic_subject)}
                 </span>
             )
+        },
+        {
+            name: t("articleScreen.table.state"),
+            selector: row => row.application_status || "",
+            sortable: true,
+            center: true,
+            grow: 1.4,
+            cell: row => {
+                if (!row.application_status) {
+                    return <Badge type="light" text={t("articleFilters.notApplied")} pill />;
+                }
+                const status = APPLICATION_STATUS[row.application_status];
+                return (
+                    <Badge
+                        type={status ? status.badge : "secondary"}
+                        text={status ? t(`articleDetail.applicationStatus.${status.key}`) : row.application_status}
+                        pill
+                    />
+                );
+            }
         },
         {
             name: t("articleScreen.table.author"),
@@ -205,11 +277,91 @@ const ArticleScreen = () => {
                     </div>
                 }
             </div>
+            {/* Filtros combinables (texto + tópico + estado) */}
+            <div className="card shadow-sm mb-3">
+                <div className="card-body py-3">
+                    <div className="row g-3 align-items-end">
+                        <div className="col-12 col-md-4 col-lg-4">
+                            <label htmlFor="article-filter-search" className="form-label fw-semibold small mb-1">
+                                {t("articleFilters.searchLabel")}
+                            </label>
+                            <div className="input-group">
+                                <span className="input-group-text bg-white">
+                                    <i className="bi bi-search text-muted"></i>
+                                </span>
+                                <input
+                                    id="article-filter-search"
+                                    type="text"
+                                    className="form-control"
+                                    placeholder={t("articleFilters.searchPlaceholder")}
+                                    value={searchFilter}
+                                    onChange={(e) => setSearchFilter(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="article-filter-topic" className="form-label fw-semibold small mb-1">
+                                {t("articleFilters.topicLabel")}
+                            </label>
+                            <select
+                                id="article-filter-topic"
+                                className="form-select"
+                                value={topicFilter}
+                                onChange={(e) => setTopicFilter(e.target.value)}
+                            >
+                                <option value="">{t("articleFilters.allTopics")}</option>
+                                {topicOptions.map((o) => (
+                                    <option key={o.value} value={o.value}>{o.label}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-md-4 col-lg-3">
+                            <label htmlFor="article-filter-status" className="form-label fw-semibold small mb-1">
+                                {t("articleFilters.statusLabel")}
+                            </label>
+                            <select
+                                id="article-filter-status"
+                                className="form-select"
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                            >
+                                <option value="">{t("articleFilters.allStatuses")}</option>
+                                <option value={NOT_APPLIED}>{t("articleFilters.notApplied")}</option>
+                                {Object.entries(APPLICATION_STATUS).map(([value, status]) => (
+                                    <option key={value} value={value}>
+                                        {t(`articleDetail.applicationStatus.${status.key}`)}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="col-12 col-lg-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            {hasActiveFilters ? (
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary d-flex align-items-center gap-1"
+                                    onClick={handleClearFilters}
+                                >
+                                    <i className="bi bi-x-circle"></i>
+                                    <span>{t("articleFilters.clear")}</span>
+                                </button>
+                            ) : (
+                                <span />
+                            )}
+                            <span className="text-muted small ms-auto">
+                                {t("articleFilters.foundCount", { count: filteredArticles.length })}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
             {/* Tabla */}
             <div className="border rounded">
                 <DataTable
                     columns={columns}
-                    data={articles}
+                    data={filteredArticles}
                     pagination
                     paginationPerPage={10}
                     paginationRowsPerPageOptions={[10, 50, 100]}
@@ -231,7 +383,7 @@ const ArticleScreen = () => {
                     noDataComponent={
                         <div className="py-5 text-center text-muted">
                             <i className="bi bi-file-earmark-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            <p className="mb-0">{t("articleScreen.empty")}</p>
+                            <p className="mb-0">{hasActiveFilters ? t("articleFilters.noResults") : t("articleScreen.empty")}</p>
                         </div>
                     }
                 />
