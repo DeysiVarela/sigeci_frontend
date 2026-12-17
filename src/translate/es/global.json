@@ -1,4 +1,16 @@
 {
+    "articleFilters": {
+        "searchLabel": "Buscar",
+        "searchPlaceholder": "Título, descripción o autor...",
+        "topicLabel": "Tópico",
+        "allTopics": "Todos los tópicos",
+        "statusLabel": "Estado",
+        "allStatuses": "Todos los estados",
+        "notApplied": "Sin postular",
+        "clear": "Limpiar filtros",
+        "foundCount": "{{count}} artículo(s) encontrado(s)",
+        "noResults": "No hay artículos que coincidan con los filtros."
+    },
     "articleApply": {
         "button": "Postular a un evento",
         "title": "Postular artículo a un evento",

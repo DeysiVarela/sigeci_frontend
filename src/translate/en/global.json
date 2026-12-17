@@ -1,4 +1,16 @@
 {
+    "articleFilters": {
+        "searchLabel": "Search",
+        "searchPlaceholder": "Title, description or author...",
+        "topicLabel": "Topic",
+        "allTopics": "All topics",
+        "statusLabel": "Status",
+        "allStatuses": "All statuses",
+        "notApplied": "Not applied",
+        "clear": "Clear filters",
+        "foundCount": "{{count}} article(s) found",
+        "noResults": "No articles match the filters."
+    },
     "articleApply": {
         "button": "Apply to an event",
         "title": "Apply article to an event",
