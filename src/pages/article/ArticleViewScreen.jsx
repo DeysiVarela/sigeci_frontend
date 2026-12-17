@@ -79,7 +79,7 @@ const ArticleViewScreen = () => {
         .finally(() => {
             handlerApp.setLoader(false);
         });
-    }, [id, reloadKey]);
+    }, [id, reloadKey, app?.profile]);
 
     if (article === null) {
         return (
