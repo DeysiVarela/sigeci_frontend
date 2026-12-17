@@ -1,4 +1,17 @@
 {
+    "articleApply": {
+        "button": "Postular a un evento",
+        "title": "Postular artículo a un evento",
+        "description": "Elige el evento en el que quieres presentar este artículo. Solo aparecen los eventos que aún no han ocurrido y a los que no te has postulado.",
+        "eventLabel": "Evento",
+        "eventPlaceholder": "Selecciona un evento",
+        "noEvents": "No hay eventos disponibles para postular este artículo.",
+        "cancel": "Cancelar",
+        "submit": "Postular",
+        "success": "Artículo postulado correctamente.",
+        "error": "No se pudo postular el artículo.",
+        "loadError": "No se pudieron cargar los eventos."
+    },
     "articleDeactivate": {
         "button": "Deshabilitar artículo",
         "title": "¿Deshabilitar este artículo?",

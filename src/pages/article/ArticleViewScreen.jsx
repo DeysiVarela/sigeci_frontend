@@ -9,6 +9,7 @@ import HandlerApp from "../../utils/HandlerApp";
 import { topicName } from "../../utils/topicLabel";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
+import ApplyArticleModal from "./ApplyArticleModal";
 
 // Estado de la postulación (application_status) -> clave de traducción y color de la insignia.
 const APPLICATION_STATUS = {
@@ -56,6 +57,8 @@ const ArticleViewScreen = () => {
     const handlerApp = HandlerApp();
 
     const [article, setArticle] = useState();
+    const [showApply, setShowApply] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         handlerApp.setLoader(true)
@@ -73,7 +76,7 @@ const ArticleViewScreen = () => {
         .finally(() => {
             handlerApp.setLoader(false);
         });
-    }, [id]);
+    }, [id, reloadKey]);
 
     if (article === null) {
         return (
@@ -256,6 +259,16 @@ const ArticleViewScreen = () => {
                     </Card>
 
                     <Card title={t("articleDetail.application")} outline outlineColor="warning">
+                        {
+                            app?.permissions?.["application"]?.includes("create") &&
+                            <div className="mb-3">
+                                <ButtonPrimary
+                                    label={t("articleApply.button")}
+                                    onClick={() => setShowApply(true)}
+                                    className="w-100"
+                                />
+                            </div>
+                        }
                         {applications.length === 0 ? (
                             <p className="text-muted small mb-0">{t("articleDetail.noApplication")}</p>
                         ) : (
@@ -323,6 +336,14 @@ const ArticleViewScreen = () => {
                     </Card>
                 </div>
             </div>
+
+            <ApplyArticleModal
+                show={showApply}
+                onClose={() => setShowApply(false)}
+                articleId={article.article_id}
+                appliedEventIds={applications.map((application) => application.event_id)}
+                onApplied={() => setReloadKey((key) => key + 1)}
+            />
         </div>
     );
 };

@@ -1,4 +1,17 @@
 {
+    "articleApply": {
+        "button": "Apply to an event",
+        "title": "Apply article to an event",
+        "description": "Choose the event where you want to present this article. Only events that have not happened yet and that you have not applied to are listed.",
+        "eventLabel": "Event",
+        "eventPlaceholder": "Select an event",
+        "noEvents": "There are no events available to apply this article to.",
+        "cancel": "Cancel",
+        "submit": "Apply",
+        "success": "Article applied successfully.",
+        "error": "The article could not be applied.",
+        "loadError": "The events could not be loaded."
+    },
     "articleDeactivate": {
         "button": "Disable article",
         "title": "Disable this article?",
