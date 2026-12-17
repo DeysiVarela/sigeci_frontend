@@ -9,6 +9,7 @@ import HandlerApp from "../../utils/HandlerApp";
 import { topicName } from "../../utils/topicLabel";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
+import ApplyArticleModal from "./ApplyArticleModal";
 
 // Estado de la postulación (application_status) -> clave de traducción y color de la insignia.
 const APPLICATION_STATUS = {
@@ -37,6 +38,9 @@ const VERSION_STAGE = {
 
 const VERDICT_STATUSES = ["APPROVED", "REJECTED"];
 
+// Perfil AUTHOR (profile_id 3): solo él puede postular artículos a eventos.
+const AUTHOR_PROFILE_ID = 3;
+
 const formatDate = (value, language, withTime = false) => {
     if (!value) return "";
     const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -56,6 +60,9 @@ const ArticleViewScreen = () => {
     const handlerApp = HandlerApp();
 
     const [article, setArticle] = useState();
+    const [showApply, setShowApply] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
+
     const [reviewComment, setReviewComment] = useState("");
     const [reviewVerdict, setReviewVerdict] = useState("APPROVED");
     const [submittingReview, setSubmittingReview] = useState(false);
@@ -82,7 +89,7 @@ const ArticleViewScreen = () => {
 
     useEffect(() => {
         loadArticle();
-    }, [id]);
+    }, [id, reloadKey, app?.profile]);
 
     const handleAssignRandomReviewers = async (articleAttachedId) => {
         setFeedback(null);
@@ -154,7 +161,7 @@ const ArticleViewScreen = () => {
 
     // Último adjunto activo (ordenado desc desde el backend)
     const latestAttachment = attachments.length > 0 ? attachments[0] : null;
-    const isAdmin = String(app?.user?.profile_id ?? app?.profile_id ?? "") === "1";
+    const isAdmin = String(app?.user?.profile_id ?? app?.profile_id ?? app?.profile ?? localStorage.getItem("profile") ?? "") === "1";
 
     // Evaluaciones agrupadas por versión del adjunto, conservando el orden en que llegan.
     const reviewGroups = [];
@@ -318,6 +325,19 @@ const ArticleViewScreen = () => {
                     </Card>
 
                     <Card title={t("articleDetail.application")} outline outlineColor="warning">
+                        {
+                            applications.length === 0 &&
+                            app?.permissions?.["application"]?.includes("create") &&
+                            Number(app?.profile || localStorage.getItem("profile") || 0) === AUTHOR_PROFILE_ID &&
+                            Number(article.article_created_by) === Number(localStorage.getItem("id")) &&
+                            <div className="mb-3">
+                                <ButtonPrimary
+                                    label={t("articleApply.button")}
+                                    onClick={() => setShowApply(true)}
+                                    className="w-100"
+                                />
+                            </div>
+                        }
                         {applications.length === 0 ? (
                             <p className="text-muted small mb-0">{t("articleDetail.noApplication")}</p>
                         ) : (
@@ -462,6 +482,14 @@ const ArticleViewScreen = () => {
                     </Card>
                 </div>
             </div>
+
+            <ApplyArticleModal
+                show={showApply}
+                onClose={() => setShowApply(false)}
+                articleId={article.article_id}
+                appliedEventIds={applications.map((application) => application.event_id)}
+                onApplied={() => setReloadKey((key) => key + 1)}
+            />
         </div>
     );
 };
