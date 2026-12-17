@@ -81,8 +81,8 @@ const EventFormModal = ({ show, onClose, initialEvent = null, onSubmitEvent }) =
                 <>
                     <ButtonSecondary label={t("eventScreen.formModal.cancel")} onClick={onClose} />
                     <ButtonPrimary
-                        type="submit"
-                        form="event-form-modal"
+                        type="button"
+                        onClick={handleSubmit(handleFormSubmit)}
                         label={
                             isEdit
                                 ? t("eventScreen.formModal.save")
