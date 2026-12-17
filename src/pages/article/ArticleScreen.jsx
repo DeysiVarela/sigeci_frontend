@@ -39,31 +39,6 @@ const ArticleScreen = () => {
         });
     };
 
-    const handleDelete = async (articleId) => {
-        const confirm = await Swal.fire({
-            title: t("articleScreen.titleModaldelete"),
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#d33",
-            cancelButtonColor: "#3085d6",
-            confirmButtonText: t("yesDelete"),
-            cancelButtonText: t("noDelete")
-        });
-
-        if (!confirm.isConfirmed) return;
-
-        handlerApp.setLoader(true);
-        api.deleteMethod(`article/${articleId}/delete`)
-        .then( () =>{
-            handlerApp.showOk(t("deleteSuccess"));
-            getArticles();
-        }).catch(() =>{
-            handlerApp.showError(t("deleteError"));
-        }).finally(() =>{
-            handlerApp.setLoader(false);
-        });
-    };
-
     const handleDeactivate = async (articleId) => {
         const confirm = await Swal.fire({
             title: t("articleDeactivate.title"),
@@ -196,18 +171,6 @@ const ArticleScreen = () => {
                             onClick={() => handleDeactivate(row.article_id)}
                         >
                             <i className="bi bi-slash-circle"></i>
-                        </button>
-                    }
-                    {
-                        app?.permissions["article"]?.includes('delete') &&
-                        <button
-                            type="button"
-                            className="btn-table-action btn-table-delete"
-                            title={t("delete")}
-                            aria-label={t("delete")}
-                            onClick={() => handleDelete(row.article_id)}
-                        >
-                            <i className="bi bi-trash"></i>
                         </button>
                     }
                 </div>
