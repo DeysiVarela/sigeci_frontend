@@ -71,10 +71,19 @@ const router = createBrowserRouter([
                         element: <RequirePermission module="article" action="create" redirectTo="/article" />,
                         children: [{ path: "/article/create", element: <ArticleFormScreen /> }]
                     },
-                    { path: "/users", element: <UserScreen /> },
-                    { path: "/users/:id", element: <UserViewScreen /> },
-                    { path: "/users/edit/:id", element: <UserFormScreen /> },
-                    { path: "/users/create", element: <UserFormScreen /> },
+                    {
+                        element: <RequirePermission module="users" action="view" redirectTo="/home" />,
+                        children: [
+                            { path: "/users", element: <UserScreen /> },
+                            { path: "/users/:id", element: <UserViewScreen /> },
+                            // Editar exige ver usuarios: quien no tiene "users" (p. ej. AUTHOR) no entra; el perfil propio va en /profile.
+                            { path: "/users/edit/:id", element: <UserFormScreen /> },
+                        ]
+                    },
+                    {
+                        element: <RequirePermission module="users" action="create" redirectTo="/home" />,
+                        children: [{ path: "/users/create", element: <UserFormScreen /> }]
+                    },
                     { path: "/profile", element: <UserProfileScreen /> },
                     { path: "/event", element: <EventScreen /> },
                     { path: "/event/:id", element: <EventDetailScreen /> },
