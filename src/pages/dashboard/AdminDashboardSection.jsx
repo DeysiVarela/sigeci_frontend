@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import i18n from "../../config/i18n";
+import { AppContext } from "../../context/AppContext";
 import { useFetch } from "../../hooks/useFetch";
 import HandlerApp from "../../utils/HandlerApp";
 import { topicName } from "../../utils/topicLabel";
@@ -9,6 +10,7 @@ import { topicName } from "../../utils/topicLabel";
 const AdminDashboardSection = () => {
     const { t, i18n: i18nInstance } = useTranslation();
     const api = useFetch();
+    const { app } = useContext(AppContext);
     const handlerApp = HandlerApp();
 
     const [dashboardData, setDashboardData] = useState(null);
@@ -32,7 +34,7 @@ const AdminDashboardSection = () => {
             .finally(() => {
                 handlerApp.setLoader(false);
             });
-    }, []);
+    }, [app?.profile]);
 
     useEffect(() => {
         loadAdminData();

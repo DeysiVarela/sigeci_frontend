@@ -67,7 +67,7 @@ const EventScreen = () => {
 
     useEffect(() => {
         getEvents();
-    }, []);
+    }, [app?.profile]);
 
     const filteredEvents = useMemo(() => {
         const term = search.trim().toLowerCase();
