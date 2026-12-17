@@ -56,24 +56,76 @@ const ArticleViewScreen = () => {
     const handlerApp = HandlerApp();
 
     const [article, setArticle] = useState();
+    const [reviewComment, setReviewComment] = useState("");
+    const [reviewVerdict, setReviewVerdict] = useState("APPROVED");
+    const [submittingReview, setSubmittingReview] = useState(false);
+    const [assigningReviewers, setAssigningReviewers] = useState(false);
+    const [feedback, setFeedback] = useState(null);
+
+    const loadArticle = () => {
+        handlerApp.setLoader(true);
+        return api.get(`article/${id}`)
+            .then((res) => {
+                if (res.success) {
+                    setArticle(res.data);
+                } else {
+                    setArticle(null);
+                }
+            })
+            .catch(() => {
+                setArticle(null);
+            })
+            .finally(() => {
+                handlerApp.setLoader(false);
+            });
+    };
 
     useEffect(() => {
-        handlerApp.setLoader(true)
-        api.get(`article/${id}`)
-        .then(res => {
-            if(res.success){
-                setArticle(res.data);
-            } else {
-                setArticle(null);
-            }
-        })
-        .catch(() => {
-            setArticle(null);
-        })
-        .finally(() => {
-            handlerApp.setLoader(false);
-        });
+        loadArticle();
     }, [id]);
+
+    const handleAssignRandomReviewers = async (articleAttachedId) => {
+        setFeedback(null);
+        setAssigningReviewers(true);
+        try {
+            const res = await api.post(`article/${id}/reviewers/assign/`, {
+                article_attached_id: articleAttachedId,
+            });
+            if (res.success) {
+                setFeedback({ type: "success", text: res.message || "Revisores asignados correctamente." });
+                await loadArticle();
+            } else {
+                setFeedback({ type: "danger", text: res.message || "No fue posible asignar los revisores." });
+            }
+        } catch {
+            setFeedback({ type: "danger", text: "Ocurrió un error al asignar los revisores." });
+        } finally {
+            setAssigningReviewers(false);
+        }
+    };
+
+    const handleSubmitReview = async (e, articleReviewerId) => {
+        e.preventDefault();
+        setFeedback(null);
+        setSubmittingReview(true);
+        try {
+            const res = await api.patch(`article/reviewer/${articleReviewerId}/review/`, {
+                status: reviewVerdict,
+                comment: reviewComment.trim(),
+            });
+            if (res.success) {
+                setReviewComment("");
+                setFeedback({ type: "success", text: res.message || "Evaluación registrada correctamente." });
+                await loadArticle();
+            } else {
+                setFeedback({ type: "danger", text: res.message || "No fue posible registrar la evaluación." });
+            }
+        } catch {
+            setFeedback({ type: "danger", text: "Ocurrió un error al registrar la evaluación." });
+        } finally {
+            setSubmittingReview(false);
+        }
+    };
 
     if (article === null) {
         return (
@@ -100,6 +152,10 @@ const ArticleViewScreen = () => {
     const attachments = Array.isArray(article.attachments) ? article.attachments : [];
     const reviews = Array.isArray(article.reviews) ? article.reviews : [];
 
+    // Último adjunto activo (ordenado desc desde el backend)
+    const latestAttachment = attachments.length > 0 ? attachments[0] : null;
+    const isAdmin = String(app?.user?.profile_id ?? app?.profile_id ?? "") === "1";
+
     // Evaluaciones agrupadas por versión del adjunto, conservando el orden en que llegan.
     const reviewGroups = [];
     reviews.forEach((review) => {
@@ -115,6 +171,12 @@ const ArticleViewScreen = () => {
         VERSION_STAGE[version]
             ? t(`articleDetail.stage.${VERSION_STAGE[version]}`, { version })
             : t("articleDetail.stage.other", { version });
+
+    const canAssignInitial =
+        isAdmin &&
+        latestAttachment &&
+        latestAttachment.article_attached_version === "1.0" &&
+        !reviews.some((r) => r.article_attached_id === latestAttachment.article_attached_id);
 
     return (
         <div className="container-fluid p-3 p-md-4">
@@ -282,6 +344,24 @@ const ArticleViewScreen = () => {
                     </Card>
 
                     <Card title={t("articleDetail.reviews")} outline outlineColor="success">
+                        {feedback && (
+                            <div className={`alert alert-${feedback.type} py-2 px-3 small mb-3`} role="alert">
+                                {feedback.text}
+                            </div>
+                        )}
+
+                        {canAssignInitial && (
+                            <div className="mb-3 d-grid">
+                                <button
+                                    className="btn btn-success btn-sm"
+                                    disabled={assigningReviewers}
+                                    onClick={() => handleAssignRandomReviewers(latestAttachment.article_attached_id)}
+                                >
+                                    {assigningReviewers ? "Asignando..." : "Asignar 3 jurados aleatoriamente"}
+                                </button>
+                            </div>
+                        )}
+
                         {reviewGroups.length === 0 ? (
                             <p className="text-muted small mb-0">{t("articleDetail.noReviews")}</p>
                         ) : (
@@ -296,10 +376,27 @@ const ArticleViewScreen = () => {
                                         <ul className="list-group list-group-flush">
                                             {group.items.map((review, index) => {
                                                 const status = REVIEW_STATUS[review.status];
+                                                const isLatestVersion =
+                                                    latestAttachment &&
+                                                    review.article_attached_id === latestAttachment.article_attached_id;
+                                                const canVote =
+                                                    review.is_mine === true &&
+                                                    review.status === "IN_REVIEW" &&
+                                                    isLatestVersion;
+
                                                 return (
                                                     <li key={review.article_reviewer_id} className="list-group-item px-0">
-                                                        <div className="d-flex align-items-center justify-content-between">
-                                                            <span className="small">{t("articleDetail.reviewer", { number: index + 1 })}</span>
+                                                        <div className="d-flex align-items-center justify-content-between gap-2">
+                                                            <span className="small d-flex align-items-center gap-1 flex-wrap">
+                                                                <span>
+                                                                    {review.reviewer_name
+                                                                        ? review.reviewer_name
+                                                                        : t("articleDetail.reviewer", { number: index + 1 })}
+                                                                </span>
+                                                                {review.is_mine && (
+                                                                    <Badge type="primary" text="Tu evaluación" />
+                                                                )}
+                                                            </span>
                                                             <Badge
                                                                 type={status ? status.badge : "secondary"}
                                                                 text={status
@@ -311,6 +408,48 @@ const ArticleViewScreen = () => {
                                                             <p className="small text-muted mt-1 mb-0" style={{ whiteSpace: "pre-wrap" }}>
                                                                 {review.comment}
                                                             </p>
+                                                        )}
+
+                                                        {canVote && (
+                                                            <form
+                                                                className="mt-2 pt-2 border-top"
+                                                                onSubmit={(e) => handleSubmitReview(e, review.article_reviewer_id)}
+                                                            >
+                                                                <div className="mb-2">
+                                                                    <label className="form-label small fw-semibold mb-1">
+                                                                        Veredicto
+                                                                    </label>
+                                                                    <select
+                                                                        className="form-select form-select-sm"
+                                                                        value={reviewVerdict}
+                                                                        onChange={(e) => setReviewVerdict(e.target.value)}
+                                                                        disabled={submittingReview}
+                                                                    >
+                                                                        <option value="APPROVED">Aprobar</option>
+                                                                        <option value="REJECTED">Rechazar</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div className="mb-2">
+                                                                    <label className="form-label small fw-semibold mb-1">
+                                                                        Comentario
+                                                                    </label>
+                                                                    <textarea
+                                                                        className="form-control form-control-sm"
+                                                                        rows="2"
+                                                                        placeholder="Escribe tus observaciones..."
+                                                                        value={reviewComment}
+                                                                        onChange={(e) => setReviewComment(e.target.value)}
+                                                                        disabled={submittingReview}
+                                                                    />
+                                                                </div>
+                                                                <button
+                                                                    type="submit"
+                                                                    className="btn btn-primary btn-sm w-100"
+                                                                    disabled={submittingReview}
+                                                                >
+                                                                    {submittingReview ? "Enviando..." : "Enviar evaluación"}
+                                                                </button>
+                                                            </form>
                                                         )}
                                                     </li>
                                                 );
