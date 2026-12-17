@@ -38,6 +38,9 @@ const VERSION_STAGE = {
 
 const VERDICT_STATUSES = ["APPROVED", "REJECTED"];
 
+// Perfil AUTHOR (profile_id 3): solo él puede postular artículos a eventos.
+const AUTHOR_PROFILE_ID = 3;
+
 const formatDate = (value, language, withTime = false) => {
     if (!value) return "";
     const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -261,6 +264,7 @@ const ArticleViewScreen = () => {
                     <Card title={t("articleDetail.application")} outline outlineColor="warning">
                         {
                             app?.permissions?.["application"]?.includes("create") &&
+                            Number(app?.profile || localStorage.getItem("profile") || 0) === AUTHOR_PROFILE_ID &&
                             Number(article.article_created_by) === Number(localStorage.getItem("id")) &&
                             <div className="mb-3">
                                 <ButtonPrimary
