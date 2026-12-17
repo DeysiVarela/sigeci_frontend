@@ -16,6 +16,7 @@ import UserProfileScreen from "../pages/users/UserProfileScreen";
 import EventScreen from "../pages/event/EventScreen";
 import EventDetailScreen from "../pages/event/EventDetailScreen";
 import Container from "../theme/containers/Container";
+import RequirePermission from "./RequirePermission";
 import ProtectedRoute from "./ProtectedRoute";
 
 const router = createBrowserRouter([
@@ -62,8 +63,14 @@ const router = createBrowserRouter([
                     { path: "/dashboard/reviewer", element: <DashboardScreen defaultTab="reviewer" /> },
                     { path: "/article", element: <ArticleScreen /> },
                     { path: "/article/:id", element: <ArticleViewScreen /> },
-                    { path: "/article/edit/:id", element: <ArticleFormScreen /> },
-                    { path: "/article/create", element: <ArticleFormScreen /> },
+                    {
+                        element: <RequirePermission module="article" action="update" redirectTo="/article" />,
+                        children: [{ path: "/article/edit/:id", element: <ArticleFormScreen /> }]
+                    },
+                    {
+                        element: <RequirePermission module="article" action="create" redirectTo="/article" />,
+                        children: [{ path: "/article/create", element: <ArticleFormScreen /> }]
+                    },
                     { path: "/users", element: <UserScreen /> },
                     { path: "/users/:id", element: <UserViewScreen /> },
                     { path: "/users/edit/:id", element: <UserFormScreen /> },
