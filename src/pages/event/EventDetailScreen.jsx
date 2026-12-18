@@ -25,6 +25,24 @@ const formatEventDate = (isoString, locale = "es-CO") => {
     });
 };
 
+const toBogotaDate = (isoString) => {
+    if (!isoString) return "";
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    })
+        .formatToParts(date)
+        .reduce((dateParts, part) => {
+            dateParts[part.type] = part.value;
+            return dateParts;
+        }, {});
+    return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
 const arrayMove = (list, fromIdx, toIdx) => {
     const copy = [...list];
     const [removed] = copy.splice(fromIdx, 1);
@@ -44,6 +62,8 @@ const EventDetailScreen = () => {
 
     const [eventData, setEventData] = useState(null);
     const [notFound, setNotFound] = useState(false);
+    const [scheduleLoadError, setScheduleLoadError] = useState(false);
+    const [selectedScheduleDate, setSelectedScheduleDate] = useState("");
     const [allTopics, setAllTopics] = useState([]);
     const topicOptions = useMemo(
         () => allTopics.map((option) => ({ ...option, label: topicName(t, option.label) })),
@@ -68,7 +88,7 @@ const EventDetailScreen = () => {
     const canUpdate = eventPermissions.includes("update");
     const canDelete = eventPermissions.includes("delete");
 
-    const loadEventDetail = useCallback(async () => {
+    const loadEventDetail = useCallback(async (preferredDate = "") => {
         handlerApp.setLoader(true);
         try {
             const [eventRes, topicsRes] = await Promise.all([
@@ -87,14 +107,45 @@ const EventDetailScreen = () => {
 
             if (eventRes?.success && eventRes.data) {
                 const detail = eventRes.data;
-                setNotFound(false);
-                setEventData(detail);
+                let schedulesRes;
+                try {
+                    schedulesRes = await api.get(`event/${id}/schedule`);
+                } catch {
+                    schedulesRes = null;
+                }
+                const scheduleLoaded =
+                    schedulesRes?.success &&
+                    Array.isArray(schedulesRes.data) &&
+                    Array.isArray(schedulesRes.topics);
+                setScheduleLoadError(!scheduleLoaded);
+                if (!scheduleLoaded) {
+                    handlerApp.showError(
+                        i18n.t("eventScreen.detail.scheduleLoadError")
+                    );
+                }
 
-                const topicsList = Array.isArray(detail.topics) ? detail.topics : [];
-                setOrderedTopics(topicsList);
+                setNotFound(false);
+                setEventData({
+                    ...detail,
+                    schedules: scheduleLoaded ? schedulesRes.data : [],
+                    topics: scheduleLoaded ? schedulesRes.topics : [],
+                });
+
+                const topicsList = scheduleLoaded ? schedulesRes.topics : [];
+                const startDate = toBogotaDate(detail.event_date);
+                const endDate = detail.event_end_date || startDate;
+                const targetDate =
+                    preferredDate >= startDate && preferredDate <= endDate
+                        ? preferredDate
+                        : startDate;
+                setSelectedScheduleDate(targetDate);
+                const dateTopics = topicsList.filter(
+                    (topic) => topic.schedule_date === targetDate
+                );
+                setOrderedTopics(dateTopics);
                 setTopicsDirty(false);
 
-                const assignableTopics = topicsList.filter((tp) => tp.topic_id !== null);
+                const assignableTopics = dateTopics.filter((tp) => tp.topic_id !== null);
                 setSelectedTopicId((prev) => {
                     if (prev !== null && assignableTopics.some((tp) => tp.topic_id === prev)) {
                         return prev;
@@ -149,11 +200,12 @@ const EventDetailScreen = () => {
         try {
             const res = await api.put(`event/${id}/schedule/reorder-topics`, {
                 topic_ids: topicIds,
+                schedule_date: selectedScheduleDate,
             });
             handlerApp.setLoader(false);
             if (res.success) {
                 await handlerApp.showOk(t("feedback.events.topicsOrderSuccess"));
-                await loadEventDetail();
+                await loadEventDetail(selectedScheduleDate);
             } else {
                 handlerApp.showError(t("feedback.events.topicsOrderError"));
             }
@@ -178,12 +230,13 @@ const EventDetailScreen = () => {
                 `event/${id}/topic/${activeTopic.topic_id}/reorder-articles`,
                 {
                     article_ids: orderedArticles.map((a) => a.article_id),
+                    schedule_date: selectedScheduleDate,
                 }
             );
             handlerApp.setLoader(false);
             if (res.success) {
                 await handlerApp.showOk(t("feedback.events.articlesOrderSuccess"));
-                await loadEventDetail();
+                await loadEventDetail(selectedScheduleDate);
             } else {
                 handlerApp.showError(t("feedback.events.articlesOrderError"));
             }
@@ -208,7 +261,7 @@ const EventDetailScreen = () => {
                 setScheduleModalOpen(false);
                 setEditingSchedule(null);
                 await handlerApp.showOk(t(editingSchedule ? "feedback.events.slotUpdateSuccess" : "feedback.events.slotCreateSuccess"));
-                await loadEventDetail();
+                await loadEventDetail(selectedScheduleDate);
             } else {
                 handlerApp.showError(t("feedback.events.slotSaveError"));
             }
@@ -228,7 +281,7 @@ const EventDetailScreen = () => {
             handlerApp.setLoader(false);
             if (res.success) {
                 await handlerApp.showOk(t("feedback.events.slotDeleteSuccess"));
-                await loadEventDetail();
+                await loadEventDetail(selectedScheduleDate);
             } else {
                 handlerApp.showError(t("feedback.events.slotDeleteError"));
             }
@@ -255,7 +308,24 @@ const EventDetailScreen = () => {
 
     if (!eventData) return null;
 
-    const schedules = Array.isArray(eventData.schedules) ? eventData.schedules : [];
+    const schedules = Array.isArray(eventData.schedules)
+        ? eventData.schedules.filter(
+              (schedule) => schedule.schedule_date === selectedScheduleDate
+          )
+        : [];
+    const eventStartDate = toBogotaDate(eventData.event_date);
+    const eventEndDate = eventData.event_end_date || eventStartDate;
+
+    const handleScheduleDateChange = (date) => {
+        setSelectedScheduleDate(date);
+        const dateTopics = (eventData.topics || []).filter(
+            (topic) => topic.schedule_date === date
+        );
+        setOrderedTopics(dateTopics);
+        setTopicsDirty(false);
+        setSelectedTopicId(dateTopics.find((topic) => topic.topic_id !== null)?.topic_id ?? null);
+        setArticlesDirty(false);
+    };
 
     return (
         <div className="container-fluid p-3 p-md-4">
@@ -282,6 +352,10 @@ const EventDetailScreen = () => {
                             <span>
                                 <i className="bi bi-calendar-event me-1 text-primary"></i>
                                 {formatEventDate(eventData.event_date, currentLocale)}
+                            </span>
+                            <span>
+                                <i className="bi bi-calendar-range me-1 text-primary"></i>
+                                {eventEndDate}
                             </span>
                             {eventData.event_address && (
                                 <span>
@@ -318,6 +392,23 @@ const EventDetailScreen = () => {
                     <p className="mb-0 text-dark">{eventData.event_description}</p>
                 </div>
             )}
+
+            <div className="row mb-3">
+                <div className="col-sm-6 col-md-4 col-lg-3">
+                    <label className="form-label fw-semibold" htmlFor="schedule-date">
+                        {t("eventScreen.detail.scheduleDateLabel")}
+                    </label>
+                    <input
+                        id="schedule-date"
+                        type="date"
+                        className="form-control"
+                        min={eventStartDate}
+                        max={eventEndDate}
+                        value={selectedScheduleDate}
+                        onChange={(event) => handleScheduleDateChange(event.target.value)}
+                    />
+                </div>
+            </div>
 
             {/* Sección principal */}
             <div className="row g-4">
@@ -642,7 +733,11 @@ const EventDetailScreen = () => {
                     outline
                     outlineColor="secondary"
                 >
-                    {schedules.length === 0 ? (
+                    {scheduleLoadError ? (
+                        <p className="text-danger small mb-0">
+                            {t("eventScreen.detail.scheduleLoadError")}
+                        </p>
+                    ) : schedules.length === 0 ? (
                         <p className="text-muted small mb-0">
                             {t("eventScreen.detail.noSlots")}
                         </p>
@@ -651,7 +746,8 @@ const EventDetailScreen = () => {
                             <table className="table table-hover align-middle mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th style={{ width: "110px" }}>{t("eventScreen.detail.tableHour")}</th>
+                                        <th>{t("eventScreen.detail.tableDate")}</th>
+                                        <th>{t("eventScreen.detail.tableHour")}</th>
                                         <th>{t("eventScreen.detail.tableTopic")}</th>
                                         <th>{t("eventScreen.detail.tableDescription")}</th>
                                         {(canUpdate || canDelete) && (
@@ -664,6 +760,7 @@ const EventDetailScreen = () => {
                                 <tbody>
                                     {schedules.map((slot) => (
                                         <tr key={slot.schedule_id}>
+                                            <td>{slot.schedule_date}</td>
                                             <td>
                                                 <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fs-6 fw-semibold">
                                                     {slot.schedule_hour_short || slot.schedule_hour}
@@ -722,6 +819,9 @@ const EventDetailScreen = () => {
                 }}
                 topics={topicOptions}
                 initialSchedule={editingSchedule}
+                eventStartDate={eventStartDate}
+                eventEndDate={eventEndDate}
+                selectedScheduleDate={selectedScheduleDate}
                 onSubmitSchedule={handleSaveSchedule}
             />
 

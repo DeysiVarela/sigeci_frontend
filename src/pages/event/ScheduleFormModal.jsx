@@ -11,6 +11,9 @@ const ScheduleFormModal = ({
     onClose,
     topics = [],
     initialSchedule = null,
+    eventStartDate,
+    eventEndDate,
+    selectedScheduleDate,
     onSubmitSchedule,
 }) => {
     const { t } = useTranslation();
@@ -29,6 +32,7 @@ const ScheduleFormModal = ({
             if (initialSchedule) {
                 reset({
                     topic_id: initialSchedule.topic_id ? String(initialSchedule.topic_id) : "",
+                    schedule_date: initialSchedule.schedule_date || selectedScheduleDate || eventStartDate,
                     schedule_hour:
                         initialSchedule.schedule_hour_short ||
                         (initialSchedule.schedule_hour ? initialSchedule.schedule_hour.slice(0, 5) : ""),
@@ -36,15 +40,17 @@ const ScheduleFormModal = ({
             } else {
                 reset({
                     topic_id: "",
+                    schedule_date: selectedScheduleDate || eventStartDate,
                     schedule_hour: "08:00",
                 });
             }
         }
-    }, [show, initialSchedule, reset]);
+    }, [show, initialSchedule, selectedScheduleDate, eventStartDate, reset]);
 
     const handleFormSubmit = (formData) => {
         onSubmitSchedule({
             topic_id: formData.topic_id ? Number(formData.topic_id) : null,
+            schedule_date: formData.schedule_date,
             schedule_hour: formData.schedule_hour,
         });
     };
@@ -84,6 +90,29 @@ const ScheduleFormModal = ({
                     required={true}
                     placeholder={t("eventScreen.detail.scheduleModal.topicPlaceholder")}
                 />
+
+                <div className="mb-3">
+                    <label className="form-label fw-semibold">
+                        {t("eventScreen.detail.scheduleModal.dateLabel")} <span className="text-danger">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        className={`form-control ${errors.schedule_date ? "is-invalid" : ""}`}
+                        min={eventStartDate}
+                        max={eventEndDate}
+                        {...register("schedule_date", {
+                            required: t("eventScreen.detail.scheduleModal.dateRequired"),
+                            validate: (value) =>
+                                (value >= eventStartDate && value <= eventEndDate) ||
+                                t("eventScreen.detail.scheduleModal.dateOutOfRange"),
+                        })}
+                    />
+                    {errors.schedule_date && (
+                        <div className="invalid-feedback d-block">
+                            {errors.schedule_date.message}
+                        </div>
+                    )}
+                </div>
 
                 <div className="mb-3">
                     <label className="form-label fw-semibold">
