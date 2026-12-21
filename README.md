@@ -67,3 +67,54 @@ npm run preview
 La navegación se administra con React Router y la configuración específica del
 entorno se gestiona mediante variables Vite. No se incluyen secretos ni
 credenciales en el código del cliente.
+
+## Pruebas funcionales con Playwright
+
+Las pruebas E2E usan Chromium contra el frontend y el backend local. Requieren
+un usuario de pruebas con permisos para crear, actualizar, consultar y eliminar
+eventos, además de tópicos activos en la base de datos. No las ejecutes contra
+producción: los eventos creados por la prueba se eliminan al terminar.
+
+1. Instala Chromium una vez:
+
+   ```powershell
+   npx playwright install chromium
+   ```
+
+2. Copia `.env.e2e.example` a `.env.e2e` y completa el correo y la contraseña de
+   un usuario local de pruebas. `.env.e2e` y el estado autenticado de Playwright
+   están excluidos de Git.
+3. Inicia el backend con una base de datos de desarrollo/pruebas. En otra
+   terminal inicia el frontend y captura una sesión E2E:
+
+   ```powershell
+   npm run dev
+   ```
+
+   ```powershell
+   npm run test:e2e:auth
+   ```
+
+   El navegador se abre para completar reCAPTCHA y, si aplica, seleccionar el
+   perfil. El estado se guarda localmente en `playwright/.auth/admin.json`;
+   vuelve a ejecutar este paso si la sesión expira.
+4. Ejecuta las pruebas:
+
+   ```powershell
+   npm test
+   ```
+
+   Las pruebas públicas verifican acceso protegido y validación del login. Las
+   pruebas autenticadas crean/actualizan/eliminan un evento y comprueban en el
+   endpoint y la interfaz la agenda por fecha. Para grabar el recorrido:
+
+   ```powershell
+   npm run test:e2e:video
+   ```
+
+   El reporte HTML queda en `playwright-report/` y los videos/capturas en
+   `test-results/`. Para abrir el reporte usa `npx playwright show-report`.
+
+La creación de agenda requiere que existan tópicos activos. Las fechas de prueba
+se generan dinámicamente con inicio entre lunes y viernes y un rango inclusivo de
+tres días.
