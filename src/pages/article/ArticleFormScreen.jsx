@@ -117,6 +117,22 @@ const ArticleFormScreen = () => {
             let articleAttachedUrl = null;
             if (pdfFile) {
                 articleAttachedUrl = await uploadFile(api, pdfFile, "articles");
+                if (!articleAttachedUrl) {
+                    handlerApp.setLoader(false);
+                    handlerApp.showError(t("articleForm.uploadError"));
+                    return;
+                }
+            }
+
+            const copyrightPdfFile = formData.copyrightPdfFile?.[0];
+            let articleCopyrightUrl = null;
+            if (copyrightPdfFile) {
+                articleCopyrightUrl = await uploadFile(api, copyrightPdfFile, "copyrights");
+                if (!articleCopyrightUrl) {
+                    handlerApp.setLoader(false);
+                    handlerApp.showError(t("articleForm.copyrightUploadError"));
+                    return;
+                }
             }
 
             const payload = {
@@ -132,6 +148,7 @@ const ArticleFormScreen = () => {
                 })),
                 ...(!isEdit ? { article_date: new Date().toISOString().split("T")[0] } : {}),
                 ...(articleAttachedUrl ? { article_attached_url: articleAttachedUrl } : {}),
+                ...(articleCopyrightUrl ? { article_copyright_url: articleCopyrightUrl } : {}),
             };
 
             const result = isEdit
@@ -145,11 +162,11 @@ const ArticleFormScreen = () => {
                 reset();
                 nav("/article");
             } else {
-                handlerApp.showError(t("articleForm.saveError"));
+                handlerApp.showError(result.message || t("articleForm.saveError"));
             }
-        } catch {
+        } catch (error) {
             handlerApp.setLoader(false);
-            handlerApp.showError();
+            handlerApp.showError(error?.message || t("articleForm.saveError"));
         }
     };
 
@@ -331,6 +348,39 @@ const ArticleFormScreen = () => {
                                 maxSizeMB={20}
                                 required={!isEdit}
                             />
+
+                            {isEdit &&
+                                Array.isArray(currentArticle?.applications) &&
+                                currentArticle.applications.some(
+                                    (ap) => ap.application_status === "CON AVAL PARA PRESENTACIÓN"
+                                ) && (
+                                    <div className="border rounded p-3 mt-3 bg-light">
+                                        {currentArticle?.article_copyright_url && (
+                                            <div className="mb-2">
+                                                <span className="small text-muted d-block mb-1">
+                                                    {t("articleForm.currentCopyright")}
+                                                </span>
+                                                <a
+                                                    href={currentArticle.article_copyright_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="small text-decoration-none d-inline-flex align-items-center gap-1"
+                                                >
+                                                    <i className="bi bi-file-earmark-check text-success"></i>
+                                                    <span>{t("articleForm.viewCurrentCopyright")}</span>
+                                                </a>
+                                            </div>
+                                        )}
+                                        <InputPdf
+                                            name="copyrightPdfFile"
+                                            label={t("articleForm.copyrightLabel")}
+                                            register={register}
+                                            errors={errors}
+                                            maxSizeMB={20}
+                                            required={!currentArticle?.article_copyright_url}
+                                        />
+                                    </div>
+                                )}
 
                             <div className="d-flex justify-content-end gap-2 mt-4">
                                 <ButtonSecondary

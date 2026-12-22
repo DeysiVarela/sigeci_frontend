@@ -74,6 +74,13 @@ const EventFormModal = ({ show, onClose, initialEvent = null, onSubmitEvent }) =
                     event_end_date:
                         initialEvent.event_end_date ||
                         toBogotaDate(initialEvent.event_date),
+                    event_application_date: initialEvent.event_application_date || "",
+                    event_review_end_date: initialEvent.event_review_end_date || "",
+                    event_fix_application_date: initialEvent.event_fix_application_date || "",
+                    event_fix_review_end_date: initialEvent.event_fix_review_end_date || "",
+                    event_post_date: initialEvent.event_post_date || "",
+                    event_review_post_date: initialEvent.event_review_post_date || "",
+                    event_post_schedule: initialEvent.event_post_schedule || "",
                 });
             } else {
                 reset({
@@ -83,6 +90,13 @@ const EventFormModal = ({ show, onClose, initialEvent = null, onSubmitEvent }) =
                     event_date: "",
                     event_time: "",
                     event_end_date: "",
+                    event_application_date: "",
+                    event_review_end_date: "",
+                    event_fix_application_date: "",
+                    event_fix_review_end_date: "",
+                    event_post_date: "",
+                    event_review_post_date: "",
+                    event_post_schedule: "",
                 });
             }
         }
@@ -116,6 +130,13 @@ const EventFormModal = ({ show, onClose, initialEvent = null, onSubmitEvent }) =
             event_description: (formData.event_description || "").trim(),
             event_date: `${formData.event_date}T${formData.event_time}`,
             event_end_date: formData.event_end_date,
+            event_application_date: formData.event_application_date || null,
+            event_review_end_date: formData.event_review_end_date || null,
+            event_fix_application_date: formData.event_fix_application_date || null,
+            event_fix_review_end_date: formData.event_fix_review_end_date || null,
+            event_post_date: formData.event_post_date || null,
+            event_review_post_date: formData.event_review_post_date || null,
+            event_post_schedule: formData.event_post_schedule || null,
         });
     };
 
@@ -239,6 +260,55 @@ const EventFormModal = ({ show, onClose, initialEvent = null, onSubmitEvent }) =
                     rows={3}
                     placeholder={t("eventScreen.formModal.descriptionPlaceholder")}
                 />
+
+                <div className="border-top pt-3 mt-3">
+                    <h6 className="fw-semibold mb-2">{t("eventPhases.title")}</h6>
+                    <p className="text-muted small mb-3">{t("eventPhases.hint")}</p>
+                    <div className="row g-3">
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_application_date">
+                                {t("eventPhases.applicationDate")}
+                            </label>
+                            <input id="event_application_date" type="date" className="form-control form-control-sm" {...register("event_application_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_review_end_date">
+                                {t("eventPhases.reviewEndDate")}
+                            </label>
+                            <input id="event_review_end_date" type="date" className="form-control form-control-sm" {...register("event_review_end_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_fix_application_date">
+                                {t("eventPhases.fixApplicationDate")}
+                            </label>
+                            <input id="event_fix_application_date" type="date" className="form-control form-control-sm" {...register("event_fix_application_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_fix_review_end_date">
+                                {t("eventPhases.fixReviewEndDate")}
+                            </label>
+                            <input id="event_fix_review_end_date" type="date" className="form-control form-control-sm" {...register("event_fix_review_end_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_post_date">
+                                {t("eventPhases.postDate")}
+                            </label>
+                            <input id="event_post_date" type="date" className="form-control form-control-sm" {...register("event_post_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_review_post_date">
+                                {t("eventPhases.reviewPostDate")}
+                            </label>
+                            <input id="event_review_post_date" type="date" className="form-control form-control-sm" {...register("event_review_post_date")} />
+                        </div>
+                        <div className="col-md-6">
+                            <label className="form-label small fw-semibold" htmlFor="event_post_schedule">
+                                {t("eventPhases.postSchedule")}
+                            </label>
+                            <input id="event_post_schedule" type="date" className="form-control form-control-sm" {...register("event_post_schedule")} />
+                        </div>
+                    </div>
+                </div>
             </form>
         </Modal>
     );

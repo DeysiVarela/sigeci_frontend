@@ -29,11 +29,15 @@ const ApplyArticleModal = ({ show, onClose, articleId, appliedEventIds = [], onA
         handlerApp.setLoader(true);
         api.get("event")
         .then(res => {
-            if (res.success) {
+            if (res.success && Array.isArray(res.data)) {
                 setEvents(res.data);
+            } else {
+                setEvents([]);
+                handlerApp.showError(res.message || t("articleApply.loadError"));
             }
         })
         .catch(() => {
+            setEvents([]);
             handlerApp.showError(t("articleApply.loadError"));
         })
         .finally(() => {
@@ -41,10 +45,19 @@ const ApplyArticleModal = ({ show, onClose, articleId, appliedEventIds = [], onA
         });
     }, [show]);
 
-    // Solo eventos que aún no han ocurrido y a los que el artículo no se ha postulado.
-    const now = new Date();
+    // Eventos cuya fecha límite de postulación (o fecha fin) aún no ha pasado y a los que no se ha postulado.
+    const todayStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
     const options = events
-        .filter(event => new Date(event.event_date) > now)
+        .filter(event => {
+            const deadline = event.event_application_date || event.event_end_date;
+            if (!deadline) return true;
+            return todayStr <= deadline;
+        })
         .filter(event => !appliedEventIds.includes(event.event_id))
         .map(event => ({
             value: String(event.event_id),
@@ -63,11 +76,11 @@ const ApplyArticleModal = ({ show, onClose, articleId, appliedEventIds = [], onA
                 onApplied();
                 onClose();
             } else {
-                handlerApp.showError(t("articleApply.error"));
+                handlerApp.showError(res.message || t("articleApply.error"));
             }
         })
-        .catch(() => {
-            handlerApp.showError(t("articleApply.error"));
+        .catch((error) => {
+            handlerApp.showError(error?.message || t("articleApply.error"));
         })
         .finally(() => {
             handlerApp.setLoader(false);

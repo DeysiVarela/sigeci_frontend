@@ -10,6 +10,7 @@ import { topicName } from "../../utils/topicLabel";
 import ButtonPrimary from "../../components/buttons/ButtonPrimary";
 import ButtonSecondary from "../../components/buttons/ButtonSecondary";
 import ApplyArticleModal from "./ApplyArticleModal";
+import AssignReviewersModal from "./AssignReviewersModal";
 
 // Estado de la postulación (application_status) -> clave de traducción y color de la insignia.
 const APPLICATION_STATUS = {
@@ -61,6 +62,7 @@ const ArticleViewScreen = () => {
 
     const [article, setArticle] = useState();
     const [showApply, setShowApply] = useState(false);
+    const [showAssignReviewers, setShowAssignReviewers] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
 
     const [reviewComment, setReviewComment] = useState("");
@@ -140,6 +142,14 @@ const ArticleViewScreen = () => {
 
     // Último adjunto activo (ordenado desc desde el backend)
     const latestAttachment = attachments.length > 0 ? attachments[0] : null;
+    const latestReviews = latestAttachment
+        ? reviews.filter((review) => review.article_attached_id === latestAttachment.article_attached_id)
+        : [];
+    const latestHasReviewers = latestReviews.length > 0;
+    const latestHasVerdicts = latestReviews.some((review) => VERDICT_STATUSES.includes(review.status));
+    const latestReviewerIds = latestReviews
+        .map((review) => review.user_id)
+        .filter((uid) => uid !== null && uid !== undefined);
 
     // Evaluaciones agrupadas por versión del adjunto, conservando el orden en que llegan.
     const reviewGroups = [];
@@ -282,6 +292,23 @@ const ArticleViewScreen = () => {
                             </div>
                         )}
 
+                        <div className="mt-3">
+                            <span className="text-muted fw-semibold d-block mb-1">{t("articleDetail.copyright")}</span>
+                            {article.article_copyright_url ? (
+                                <a
+                                    href={article.article_copyright_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="small text-decoration-none d-inline-flex align-items-center gap-1"
+                                >
+                                    <i className="bi bi-file-earmark-check text-success"></i>
+                                    <span>{t("articleDetail.viewCopyright")}</span>
+                                </a>
+                            ) : (
+                                <span className="text-muted small">{t("articleDetail.noCopyright")}</span>
+                            )}
+                        </div>
+
                         <div className="mt-4 pt-3 border-top">
                             <small className="text-muted d-block mb-2 fw-semibold">{t("articleDetail.quickActions")}</small>
                             <div className="d-grid gap-2">
@@ -328,6 +355,38 @@ const ArticleViewScreen = () => {
                                                     ? t(`articleDetail.applicationStatus.${status.key}`)
                                                     : application.application_status}
                                             />
+                                            {(application.event_application_date ||
+                                                application.event_review_end_date ||
+                                                application.event_fix_application_date ||
+                                                application.event_fix_review_end_date ||
+                                                application.event_post_date ||
+                                                application.event_review_post_date ||
+                                                application.event_post_schedule) && (
+                                                <div className="mt-2 pt-2 border-top small text-muted">
+                                                    <div className="fw-semibold text-dark mb-1">{t("eventPhases.title")}</div>
+                                                    {application.event_application_date && (
+                                                        <div>{t("eventPhases.applicationDate")}: {formatDate(application.event_application_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_review_end_date && (
+                                                        <div>{t("eventPhases.reviewEndDate")}: {formatDate(application.event_review_end_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_fix_application_date && (
+                                                        <div>{t("eventPhases.fixApplicationDate")}: {formatDate(application.event_fix_application_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_fix_review_end_date && (
+                                                        <div>{t("eventPhases.fixReviewEndDate")}: {formatDate(application.event_fix_review_end_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_post_date && (
+                                                        <div>{t("eventPhases.postDate")}: {formatDate(application.event_post_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_review_post_date && (
+                                                        <div>{t("eventPhases.reviewPostDate")}: {formatDate(application.event_review_post_date, i18n.language)}</div>
+                                                    )}
+                                                    {application.event_post_schedule && (
+                                                        <div>{t("eventPhases.postSchedule")}: {formatDate(application.event_post_schedule, i18n.language)}</div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </li>
                                     );
                                 })}
@@ -336,6 +395,19 @@ const ArticleViewScreen = () => {
                     </Card>
 
                     <Card title={t("articleDetail.reviews")} outline outlineColor="success">
+                        {
+                            app?.permissions?.["article"]?.includes("view") &&
+                            Number(app?.profile) === 1 &&
+                            latestAttachment &&
+                            (!latestHasReviewers || !latestHasVerdicts) &&
+                            <div className="mb-3">
+                                <ButtonPrimary
+                                    label={latestHasReviewers ? t("assignReviewers.editButton") : t("assignReviewers.button")}
+                                    onClick={() => setShowAssignReviewers(true)}
+                                    className="w-100"
+                                />
+                            </div>
+                        }
                         {reviewGroups.length === 0 ? (
                             <p className="text-muted small mb-0">{t("articleDetail.noReviews")}</p>
                         ) : (
@@ -357,7 +429,11 @@ const ArticleViewScreen = () => {
                                                     <li key={review.article_reviewer_id} className="list-group-item px-0">
                                                         <div className="d-flex align-items-center justify-content-between gap-2">
                                                             <span className="small d-flex align-items-center gap-1 flex-wrap">
-                                                                <span>{t("articleDetail.reviewer", { number: index + 1 })}</span>
+                                                                <span>
+                                                                    {review.reviewer_name
+                                                                        ? review.reviewer_name
+                                                                        : t("articleDetail.reviewer", { number: index + 1 })}
+                                                                </span>
                                                                 {review.is_mine && (
                                                                     <Badge type="primary" text={t("articleDetail.reviewForm.mine")} />
                                                                 )}
@@ -435,6 +511,19 @@ const ArticleViewScreen = () => {
                 appliedEventIds={applications.map((application) => application.event_id)}
                 onApplied={() => setReloadKey((key) => key + 1)}
             />
+            {latestAttachment && (
+                <AssignReviewersModal
+                    show={showAssignReviewers}
+                    onClose={() => setShowAssignReviewers(false)}
+                    articleId={article.article_id}
+                    articleAttachedId={latestAttachment.article_attached_id}
+                    articleAttachedVersion={latestAttachment.article_attached_version}
+                    authorId={article.article_created_by}
+                    initialReviewerIds={latestReviewerIds}
+                    isEdit={latestHasReviewers}
+                    onAssigned={() => setReloadKey((key) => key + 1)}
+                />
+            )}
         </div>
     );
 };

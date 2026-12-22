@@ -49,6 +49,9 @@
         "document": "Documento",
         "currentVersion": "Versión actual:",
         "noFile": "Sin archivo adjunto",
+        "copyright": "Cesión de copyright",
+        "viewCopyright": "Ver PDF de copyright",
+        "noCopyright": "Sin documento de copyright",
         "versionHistory": "Historial de versiones:",
         "quickActions": "Acciones rápidas:",
         "print": "Imprimir / Exportar ficha",
@@ -320,6 +323,9 @@
         "viewCurrentPdf": "Ver documento actual",
         "pdfLabel": "Documento PDF",
         "pdfReplaceLabel": "Reemplazar Documento PDF (opcional)",
+        "copyrightLabel": "Documento de cesión de copyright (PDF)",
+        "currentCopyright": "Documento de cesión de copyright actual",
+        "viewCurrentCopyright": "Ver PDF de copyright",
         "cancel": "Cancelar",
         "saveCreate": "Guardar Artículo",
         "saveEdit": "Guardar Cambios",
@@ -327,7 +333,9 @@
         "loadError": "No se pudo cargar el artículo.",
         "createSuccess": "Artículo creado con éxito.",
         "updateSuccess": "Artículo actualizado con éxito.",
-        "saveError": "No se pudo guardar el artículo. Revisa los datos e inténtalo nuevamente."
+        "saveError": "No se pudo guardar el artículo. Revisa los datos e inténtalo nuevamente.",
+        "uploadError": "No se pudo subir el archivo PDF. Verifica tu conexión o el tamaño/formato del archivo.",
+        "copyrightUploadError": "No se pudo subir el documento PDF de cesión de copyright."
     },
     "articleView": {
         "back": "Volver",
@@ -705,6 +713,59 @@
                 "save": "Guardar Cambios",
                 "add": "Agregar Franja"
             }
+        }
+    },
+    "eventPhases": {
+        "title": "Fechas límite del proceso",
+        "hint": "Configura las fechas máximas para cada etapa de la conferencia (opcionales).",
+        "applicationDate": "Cierre de postulación (v1.0)",
+        "reviewEndDate": "Cierre de revisión inicial (v1.0)",
+        "fixApplicationDate": "Entrega de versión corregida (v2.0)",
+        "fixReviewEndDate": "Cierre de aval de presentación (v2.0)",
+        "postDate": "Entrega final y copyright (v3.0)",
+        "reviewPostDate": "Cierre de aval de publicación (v3.0)",
+        "postSchedule": "Publicación de la agenda"
+    },
+    "assignReviewers": {
+        "button": "Asignar jurados",
+        "editButton": "Editar jurados",
+        "title": "Asignar jurados — Versión {{version}}",
+        "editTitle": "Editar jurados — Versión {{version}}",
+        "description": "Selecciona exactamente 3 miembros del comité científico activos (distintos al autor) o asígnalos aleatoriamente.",
+        "selectedCount": "Seleccionados: {{count}} / 3",
+        "notEnough": "No hay suficientes jurados activos disponibles (se requieren al menos 3).",
+        "random": "Asignar al azar",
+        "submit": "Asignar seleccionados",
+        "saveEdit": "Guardar cambios",
+        "replicate": "Replicar jurados originales",
+        "replicateDescription": "Se asignarán los mismos 3 jurados de la versión 1.0 para evaluar la versión {{version}}.",
+        "cancel": "Cancelar",
+        "success": "Jurados asignados correctamente.",
+        "updateSuccess": "Jurados actualizados correctamente.",
+        "loadError": "No se pudieron cargar los jurados."
+    },
+    "applicationScreen": {
+        "title": "Postulaciones",
+        "description": "Seguimiento de las postulaciones de artículos a eventos y su estado de evaluación.",
+        "searchLabel": "Buscar",
+        "searchPlaceholder": "Artículo, evento o tópico...",
+        "eventLabel": "Evento",
+        "allEvents": "Todos los eventos",
+        "statusLabel": "Estado",
+        "empty": "No hay postulaciones registradas.",
+        "loadError": "No se pudieron cargar las postulaciones.",
+        "deleteTitle": "¿Cancelar esta postulación?",
+        "deleteWarning": "La postulación dejará de estar activa.",
+        "deleteConfirm": "Eliminar",
+        "deleteCancel": "Cancelar",
+        "deleteSuccess": "Postulación eliminada con éxito.",
+        "deleteError": "No se pudo eliminar la postulación.",
+        "table": {
+            "article": "Artículo",
+            "event": "Evento",
+            "status": "Estado",
+            "date": "Fecha",
+            "actions": "Acciones"
         }
     },
     "articleScreen": {

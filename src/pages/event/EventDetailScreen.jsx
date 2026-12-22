@@ -393,6 +393,63 @@ const EventDetailScreen = () => {
                 </div>
             )}
 
+            {(eventData.event_application_date ||
+                eventData.event_review_end_date ||
+                eventData.event_fix_application_date ||
+                eventData.event_fix_review_end_date ||
+                eventData.event_post_date ||
+                eventData.event_review_post_date ||
+                eventData.event_post_schedule) && (
+                <div className="mb-4">
+                    <Card title={t("eventPhases.title")} outline outlineColor="secondary">
+                        <div className="row g-2 small">
+                            {eventData.event_application_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.applicationDate")}</span>
+                                    <strong>{eventData.event_application_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_review_end_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.reviewEndDate")}</span>
+                                    <strong>{eventData.event_review_end_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_fix_application_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.fixApplicationDate")}</span>
+                                    <strong>{eventData.event_fix_application_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_fix_review_end_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.fixReviewEndDate")}</span>
+                                    <strong>{eventData.event_fix_review_end_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_post_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.postDate")}</span>
+                                    <strong>{eventData.event_post_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_review_post_date && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.reviewPostDate")}</span>
+                                    <strong>{eventData.event_review_post_date}</strong>
+                                </div>
+                            )}
+                            {eventData.event_post_schedule && (
+                                <div className="col-6 col-md-4 col-lg-3">
+                                    <span className="text-muted d-block">{t("eventPhases.postSchedule")}</span>
+                                    <strong>{eventData.event_post_schedule}</strong>
+                                </div>
+                            )}
+                        </div>
+                    </Card>
+                </div>
+            )}
+
             <div className="row mb-3">
                 <div className="col-sm-6 col-md-4 col-lg-3">
                     <label className="form-label fw-semibold" htmlFor="schedule-date">
