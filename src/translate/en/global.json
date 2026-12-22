@@ -49,6 +49,9 @@
         "document": "Document",
         "currentVersion": "Current version:",
         "noFile": "No attached file",
+        "copyright": "Copyright transfer",
+        "viewCopyright": "View copyright PDF",
+        "noCopyright": "No copyright document",
         "versionHistory": "Version history:",
         "quickActions": "Quick actions:",
         "print": "Print / Export sheet",
@@ -320,6 +323,9 @@
         "viewCurrentPdf": "View current document",
         "pdfLabel": "PDF Document",
         "pdfReplaceLabel": "Replace PDF Document (optional)",
+        "copyrightLabel": "Copyright transfer document (PDF)",
+        "currentCopyright": "Current copyright transfer document",
+        "viewCurrentCopyright": "View copyright PDF",
         "cancel": "Cancel",
         "saveCreate": "Save Article",
         "saveEdit": "Save Changes",
@@ -327,7 +333,9 @@
         "loadError": "The article could not be loaded.",
         "createSuccess": "Article created successfully.",
         "updateSuccess": "Article updated successfully.",
-        "saveError": "The article could not be saved. Check the data and try again."
+        "saveError": "The article could not be saved. Check the data and try again.",
+        "uploadError": "Could not upload the PDF file. Please check your connection or file size/format.",
+        "copyrightUploadError": "Could not upload the copyright transfer PDF document."
     },
     "articleView": {
         "back": "Back",
@@ -705,6 +713,59 @@
                 "save": "Save Changes",
                 "add": "Add Slot"
             }
+        }
+    },
+    "eventPhases": {
+        "title": "Process deadlines",
+        "hint": "Configure the maximum dates for each conference phase (optional).",
+        "applicationDate": "Submission deadline (v1.0)",
+        "reviewEndDate": "Initial review deadline (v1.0)",
+        "fixApplicationDate": "Revised version deadline (v2.0)",
+        "fixReviewEndDate": "Presentation approval deadline (v2.0)",
+        "postDate": "Final version & copyright (v3.0)",
+        "reviewPostDate": "Publication approval deadline (v3.0)",
+        "postSchedule": "Schedule publication date"
+    },
+    "assignReviewers": {
+        "button": "Assign reviewers",
+        "editButton": "Edit reviewers",
+        "title": "Assign reviewers — Version {{version}}",
+        "editTitle": "Edit reviewers — Version {{version}}",
+        "description": "Select exactly 3 active scientific committee members (excluding the author) or assign them randomly.",
+        "selectedCount": "Selected: {{count}} / 3",
+        "notEnough": "Not enough active reviewers available (at least 3 required).",
+        "random": "Assign randomly",
+        "submit": "Assign selected",
+        "saveEdit": "Save changes",
+        "replicate": "Replicate original reviewers",
+        "replicateDescription": "The same 3 reviewers from version 1.0 will be assigned to evaluate version {{version}}.",
+        "cancel": "Cancel",
+        "success": "Reviewers assigned successfully.",
+        "updateSuccess": "Reviewers updated successfully.",
+        "loadError": "Could not load reviewers."
+    },
+    "applicationScreen": {
+        "title": "Applications",
+        "description": "Track article submissions to events and their evaluation status.",
+        "searchLabel": "Search",
+        "searchPlaceholder": "Article, event or topic...",
+        "eventLabel": "Event",
+        "allEvents": "All events",
+        "statusLabel": "Status",
+        "empty": "No applications found.",
+        "loadError": "Could not load applications.",
+        "deleteTitle": "Cancel this application?",
+        "deleteWarning": "The application will no longer be active.",
+        "deleteConfirm": "Delete",
+        "deleteCancel": "Cancel",
+        "deleteSuccess": "Application deleted successfully.",
+        "deleteError": "Could not delete the application.",
+        "table": {
+            "article": "Article",
+            "event": "Event",
+            "status": "Status",
+            "date": "Date",
+            "actions": "Actions"
         }
     },
     "articleScreen": {
