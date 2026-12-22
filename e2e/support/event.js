@@ -32,10 +32,11 @@ export const nextWeekday = () => {
 export const createEventFromUI = async (page, name, startDate, endDate) => {
     await page.goto("/event");
     await page.getByRole("button", { name: "Nuevo Evento" }).click();
-    await page.locator('input[name="event_name"]').fill(name);
-    await page.locator("#event-date").fill(startDate);
-    await page.locator("#event-time").fill("08:00");
-    await page.locator('input[name="event_end_date"]').fill(endDate);
+    const form = page.locator("#event-form-modal");
+    await form.locator("input").first().fill(name);
+    await form.locator("#event-date").fill(startDate);
+    await form.locator("#event-time").fill("08:00");
+    await form.locator('input[type="date"]').nth(1).fill(endDate);
 
     const responsePromise = page.waitForResponse(
         (response) =>
