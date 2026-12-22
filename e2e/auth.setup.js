@@ -16,8 +16,14 @@ if (!email || !password) {
     );
 }
 
-const browser = await chromium.launch({ headless: false });
-const context = await browser.newContext();
+const browser = await chromium.launch({
+    headless: false,
+    slowMo: 100,
+    args: ["--start-maximized"],
+});
+const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+});
 const page = await context.newPage();
 
 try {
@@ -31,7 +37,7 @@ try {
 
     await page.waitForURL(
         (url) => !url.pathname.endsWith("/login"),
-        { timeout: 180_000 }
+        { timeout: 300_000 }
     );
     await page.waitForFunction(
         () =>

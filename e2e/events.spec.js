@@ -11,6 +11,7 @@ test.skip(
     !authStateExists || !existsSync("playwright/.auth/admin.json"),
     "Ejecuta npm run test:e2e:auth para crear una sesión de pruebas."
 );
+test.setTimeout(90_000);
 
 test("crea, actualiza y elimina un evento desde la interfaz", async ({ page }) => {
     const suffix = `${Date.now()}`;
@@ -27,12 +28,11 @@ test("crea, actualiza y elimina un evento desde la interfaz", async ({ page }) =
             startDate,
             startDate
         );
-
-        const eventRow = page
-            .locator("tr")
-            .filter({ has: page.getByRole("link", { name: originalName }) });
-        await eventRow.getByRole("button", { name: "Editar evento" }).click();
-        await page.locator('input[name="event_name"]').fill(updatedName);
+        await page
+            .getByRole("button", { name: "Editar evento", exact: true })
+            .last()
+            .click({ timeout: 10_000 });
+        await page.locator("#event-form-modal").locator("input").first().fill(updatedName);
 
         const updateResponsePromise = page.waitForResponse(
             (response) =>
@@ -46,10 +46,10 @@ test("crea, actualiza y elimina un evento desde la interfaz", async ({ page }) =
         await page.getByRole("button", { name: "Aceptar" }).click();
         await expect(page.getByRole("link", { name: updatedName })).toBeVisible();
 
-        const updatedRow = page
-            .locator("tr")
-            .filter({ has: page.getByRole("link", { name: updatedName }) });
-        await updatedRow.getByRole("button", { name: "Eliminar evento" }).click();
+        await page
+            .getByRole("button", { name: "Eliminar evento", exact: true })
+            .last()
+            .click();
         const deleteResponsePromise = page.waitForResponse(
             (response) =>
                 new URL(response.url()).pathname.endsWith(

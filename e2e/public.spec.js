@@ -2,6 +2,10 @@ import { test, expect } from "@playwright/test";
 
 test("la ruta protegida dirige a una sesión no autenticada al login", async ({ page }) => {
     await page.goto("/event");
+    await page
+        .getByText("La sesión ha expirado. Inicia sesión nuevamente.")
+        .waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByRole("button", { name: "OK", exact: true }).click();
     await expect(page).toHaveURL(/\/login\/?$/);
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();

@@ -149,7 +149,7 @@ const LoginScreen = () => {
                                 <p className="small text-danger mt-1" role="alert">{t(errors.password.message)}</p>
                             )}
 
-                            <div className="mb-3" aria-describedby="captcha-error">
+                            <div className="mb-3 captcha-container" aria-describedby="captcha-error">
                                 {captchaSiteKey ? (
                                     <ReCAPTCHA
                                         ref={captchaRef}
